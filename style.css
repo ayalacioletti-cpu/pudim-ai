@@ -10,21 +10,77 @@ body {
     color: white;
     font-family: Arial, sans-serif;
     min-height: 100vh;
-    min-height: 100dvh;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* BARRA LATERAL */
+
+.sidebar {
+    width: 270px;
+    min-width: 270px;
+    background: #171121;
+    padding: 25px 18px;
+    border-right: 1px solid #49306b;
+}
+
+.sidebar h2 {
+    color: #b77aff;
+    font-size: 24px;
+    margin-bottom: 28px;
+}
+
+.new-chat {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #69428e;
+    border-radius: 10px;
+    background: #392252;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+.new-chat:hover {
+    background: #513070;
+}
+
+.sidebar h3 {
+    color: #b9a9ce;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* ÁREA PRINCIPAL */
+
+.main {
+    flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px 12px;
+    padding: 40px;
+    min-width: 0;
 }
 
 .container {
     width: 100%;
-    max-width: 750px;
+    max-width: 1000px;
     text-align: center;
 }
 
 h1 {
-    font-size: clamp(30px, 7vw, 48px);
+    font-size: 42px;
     color: #b77aff;
     margin-bottom: 10px;
 }
@@ -32,18 +88,21 @@ h1 {
 p {
     color: #b9a9ce;
     margin-bottom: 30px;
-    font-size: 15px;
+    font-size: 16px;
 }
+
+/* CHAT */
 
 .chat {
     background: #1d1430;
     border: 1px solid #49306b;
     border-radius: 18px;
-    height: min(400px, 55dvh);
-    min-height: 220px;
-    padding: 15px;
+    height: 60vh;
+    min-height: 350px;
+    max-height: 650px;
+    padding: 22px;
     text-align: left;
-    margin-bottom: 15px;
+    margin-bottom: 18px;
     overflow-y: auto;
     overflow-wrap: anywhere;
 }
@@ -55,7 +114,7 @@ p {
     width: fit-content;
     max-width: 85%;
     margin-bottom: 12px;
-    line-height: 1.4;
+    line-height: 1.5;
 }
 
 .message.user {
@@ -63,16 +122,18 @@ p {
     margin-left: auto;
 }
 
+/* CAMPO DE MENSAGEM */
+
 .input-area {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
 }
 
 input {
     flex: 1;
     min-width: 0;
-    padding: 15px;
+    padding: 16px;
     border-radius: 12px;
     border: 1px solid #49306b;
     background: #1d1430;
@@ -82,7 +143,7 @@ input {
 }
 
 button {
-    padding: 15px 22px;
+    padding: 15px 25px;
     border: none;
     border-radius: 12px;
     background: #9b5de5;
@@ -96,14 +157,40 @@ button:hover {
     background: #b77aff;
 }
 
-@media (max-width: 480px) {
-    body {
-        padding: 15px 10px;
-        align-items: flex-start;
+/* CELULAR */
+
+@media (max-width: 600px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 15px;
+        border-right: none;
+        border-bottom: 1px solid #49306b;
+    }
+
+    .sidebar h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .new-chat {
+        margin-bottom: 15px;
+    }
+
+    .main {
+        padding: 18px 12px;
     }
 
     .container {
-        margin-top: 25px;
+        max-width: 100%;
+    }
+
+    h1 {
+        font-size: 30px;
     }
 
     p {
@@ -112,15 +199,9 @@ button:hover {
     }
 
     .chat {
-        height: 55dvh;
+        height: 55vh;
         min-height: 250px;
-        padding: 12px;
-    }
-
-    .message {
-        padding: 12px;
-        max-width: 92%;
-        font-size: 14px;
+        padding: 14px;
     }
 
     .input-area {
@@ -128,10 +209,12 @@ button:hover {
     }
 
     input {
-        padding: 13px 10px;
+        padding: 13px;
+        font-size: 14px;
     }
 
     button {
-        padding: 13px 15px;
+        padding: 13px 14px;
+        font-size: 14px;
     }
 }
