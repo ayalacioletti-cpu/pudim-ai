@@ -186,7 +186,7 @@ async function enviarMensagem() {
     if (!conversaDestino) return;
 
     try {
-        const resposta = await fetch("http://localhost:3000/chat", {
+        const resposta = await fetch("/chat", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
