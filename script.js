@@ -8,31 +8,23 @@ const historico = document.querySelector(".history");
 let conversas = JSON.parse(localStorage.getItem("conversas")) || [];
 let conversaAtual = null;
 
-// Memória permanente do Pudim
 let memoriaPudim = JSON.parse(
     localStorage.getItem("memoriaPudim") || "[]"
 );
 
-// Salvar conversas
 function salvarConversas() {
     localStorage.setItem("conversas", JSON.stringify(conversas));
 }
 
-// Salvar memória
 function salvarMemoria() {
-    localStorage.setItem(
-        "memoriaPudim",
-        JSON.stringify(memoriaPudim)
-    );
+    localStorage.setItem("memoriaPudim", JSON.stringify(memoriaPudim));
 }
 
-// Remover conversas vazias
 function limparConversasVazias() {
     conversas = conversas.filter(c => c.mensagens.length > 0);
     salvarConversas();
 }
 
-// Criar mensagem na tela
 function adicionarMensagem(texto, tipo) {
     const mensagem = document.createElement("div");
     mensagem.classList.add("message");
@@ -46,7 +38,6 @@ function adicionarMensagem(texto, tipo) {
     chat.scrollTop = chat.scrollHeight;
 }
 
-// Atualizar histórico
 function atualizarHistorico() {
     historico.innerHTML = "";
 
@@ -71,6 +62,7 @@ function atualizarHistorico() {
 
             if (novoNome && novoNome.trim()) {
                 conversa.titulo = novoNome.trim();
+                conversa.tituloManual = true;
                 salvarConversas();
                 atualizarHistorico();
             }
@@ -106,7 +98,6 @@ function atualizarHistorico() {
     });
 }
 
-// Abrir conversa antiga
 function abrirConversa(id) {
     const encontrada = conversas.find(c => c.id === id);
 
@@ -120,13 +111,13 @@ function abrirConversa(id) {
     });
 }
 
-// Criar conversa nova
 function novaConversa() {
     limparConversasVazias();
 
     conversaAtual = {
         id: Date.now() + Math.random(),
         titulo: "Nova conversa",
+        tituloManual: false,
         mensagens: []
     };
 
@@ -144,7 +135,6 @@ function novaConversa() {
 
 botaoNovaConversa.addEventListener("click", novaConversa);
 
-// Eventos de envio
 button.addEventListener("click", enviarMensagem);
 
 input.addEventListener("keydown", event => {
@@ -153,7 +143,6 @@ input.addEventListener("keydown", event => {
     }
 });
 
-// Salvar mensagem na conversa
 function registrarMensagem(texto, tipo) {
     adicionarMensagem(texto, tipo);
 
@@ -165,7 +154,6 @@ function registrarMensagem(texto, tipo) {
     salvarConversas();
 }
 
-// Enviar mensagem
 async function enviarMensagem() {
     const texto = input.value.trim();
 
@@ -175,7 +163,6 @@ async function enviarMensagem() {
         novaConversa();
     }
 
-    // Comando para guardar uma memória
     const comandoLembrar = texto.match(
         /^Pudim,\s*lembre que\s+(.+)$/i
     );
@@ -206,7 +193,6 @@ async function enviarMensagem() {
         return;
     }
 
-    // Comando para esquecer uma memória
     const comandoEsquecer = texto.match(
         /^Pudim,\s*esqueça:\s*(.+)$/i
     );
@@ -235,17 +221,13 @@ async function enviarMensagem() {
     }
 
     const idDaConversa = conversaAtual.id;
+    const primeiraMensagem = conversaAtual.mensagens.length === 0;
 
     registrarMensagem(texto, "user");
-
-    if (conversaAtual.mensagens.length === 1) {
-        conversaAtual.titulo = texto.slice(0, 30);
-    }
 
     atualizarHistorico();
     input.value = "";
 
-    // Indicador de "Pudim está pensando..."
     let digitando = null;
 
     if (conversaAtual?.id === idDaConversa) {
@@ -271,7 +253,8 @@ async function enviarMensagem() {
             body: JSON.stringify({
                 message: texto,
                 history: conversaDestino.mensagens.slice(0, -1),
-                memory: memoriaPudim
+                memory: memoriaPudim,
+                generateTitle: primeiraMensagem && !conversaDestino.tituloManual
             })
         });
 
@@ -288,6 +271,15 @@ async function enviarMensagem() {
         );
 
         if (!conversaEncontrada) return;
+
+        if (
+            primeiraMensagem &&
+            !conversaEncontrada.tituloManual &&
+            dados.title
+        ) {
+            conversaEncontrada.titulo = dados.title;
+            atualizarHistorico();
+        }
 
         conversaEncontrada.mensagens.push({
             texto: respostaTexto,
@@ -332,7 +324,6 @@ async function enviarMensagem() {
     }
 }
 
-// Carregar histórico ao abrir o site
 limparConversasVazias();
 atualizarHistorico();
 
