@@ -1,3 +1,4 @@
+
 const input = document.querySelector("input");
 const button = document.querySelector(".input-area button");
 const chat = document.querySelector(".chat");
@@ -7,9 +8,22 @@ const historico = document.querySelector(".history");
 let conversas = JSON.parse(localStorage.getItem("conversas")) || [];
 let conversaAtual = null;
 
+// Memória permanente do Pudim
+let memoriaPudim = JSON.parse(
+    localStorage.getItem("memoriaPudim") || "[]"
+);
+
 // Salvar conversas
 function salvarConversas() {
     localStorage.setItem("conversas", JSON.stringify(conversas));
+}
+
+// Salvar memória
+function salvarMemoria() {
+    localStorage.setItem(
+        "memoriaPudim",
+        JSON.stringify(memoriaPudim)
+    );
 }
 
 // Remover conversas vazias
@@ -139,6 +153,18 @@ input.addEventListener("keydown", event => {
     }
 });
 
+// Salvar mensagem na conversa
+function registrarMensagem(texto, tipo) {
+    adicionarMensagem(texto, tipo);
+
+    conversaAtual.mensagens.push({
+        texto: texto,
+        tipo: tipo
+    });
+
+    salvarConversas();
+}
+
 // Enviar mensagem
 async function enviarMensagem() {
     const texto = input.value.trim();
@@ -149,25 +175,77 @@ async function enviarMensagem() {
         novaConversa();
     }
 
+    // Comando para guardar uma memória
+    const comandoLembrar = texto.match(
+        /^Pudim,\s*lembre que\s+(.+)$/i
+    );
+
+    if (comandoLembrar) {
+        const memoria = comandoLembrar[1].trim();
+
+        if (memoriaPudim.includes(memoria)) {
+            input.value = "";
+            registrarMensagem(texto, "user");
+            registrarMensagem("Isso eu já tenho guardado! :P", "bot");
+            return;
+        }
+
+        if (memoriaPudim.length >= 50) {
+            input.value = "";
+            registrarMensagem(texto, "user");
+            registrarMensagem("Minha memória está cheia! :P", "bot");
+            return;
+        }
+
+        memoriaPudim.push(memoria);
+        salvarMemoria();
+
+        input.value = "";
+        registrarMensagem(texto, "user");
+        registrarMensagem("Pode deixar! Vou guardar isso na minha memória. :3", "bot");
+        return;
+    }
+
+    // Comando para esquecer uma memória
+    const comandoEsquecer = texto.match(
+        /^Pudim,\s*esqueça:\s*(.+)$/i
+    );
+
+    if (comandoEsquecer) {
+        const memoria = comandoEsquecer[1].trim().toLowerCase();
+
+        const quantidadeAntes = memoriaPudim.length;
+
+        memoriaPudim = memoriaPudim.filter(
+            item => item.toLowerCase() !== memoria
+        );
+
+        salvarMemoria();
+
+        input.value = "";
+        registrarMensagem(texto, "user");
+
+        if (memoriaPudim.length < quantidadeAntes) {
+            registrarMensagem("Prontinho! Apaguei essa lembrança. :3", "bot");
+        } else {
+            registrarMensagem("Não encontrei essa informação na minha memória. :P", "bot");
+        }
+
+        return;
+    }
+
     const idDaConversa = conversaAtual.id;
 
-    adicionarMensagem(texto, "user");
-
-    conversaAtual.mensagens.push({
-        texto: texto,
-        tipo: "user"
-    });
+    registrarMensagem(texto, "user");
 
     if (conversaAtual.mensagens.length === 1) {
         conversaAtual.titulo = texto.slice(0, 30);
     }
 
-    salvarConversas();
     atualizarHistorico();
-
     input.value = "";
 
-    // ===== Indicador de "Pudim está pensando..." =====
+    // Indicador de "Pudim está pensando..."
     let digitando = null;
 
     if (conversaAtual?.id === idDaConversa) {
@@ -177,7 +255,6 @@ async function enviarMensagem() {
         chat.appendChild(digitando);
         chat.scrollTop = chat.scrollHeight;
     }
-    // =================================================
 
     const conversaDestino = conversas.find(
         c => c.id === idDaConversa
@@ -193,7 +270,8 @@ async function enviarMensagem() {
             },
             body: JSON.stringify({
                 message: texto,
-                history: conversaDestino.mensagens.slice(0, -1)
+                history: conversaDestino.mensagens.slice(0, -1),
+                memory: memoriaPudim
             })
         });
 
@@ -218,7 +296,6 @@ async function enviarMensagem() {
 
         salvarConversas();
 
-        // Remove o "pensando..." e mostra a resposta
         if (digitando) {
             digitando.remove();
         }
@@ -245,7 +322,6 @@ async function enviarMensagem() {
 
         salvarConversas();
 
-        // Remove o "pensando..." e mostra o erro
         if (digitando) {
             digitando.remove();
         }
