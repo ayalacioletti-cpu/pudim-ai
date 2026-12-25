@@ -19,6 +19,95 @@ const openai = process.env.OPENAI_API_KEY
     })
     : null;
 
+// Verifica se vale a pena procurar uma possível memória
+function pareceTerPossivelMemoria(mensagem) {
+    const texto = mensagem.toLowerCase();
+
+    const frasesImportantes = [
+        "isso é importante",
+        "isso e importante",
+        "lembra disso",
+        "guarda isso",
+        "não esquece disso",
+        "nao esquece disso",
+        "quero que você lembre",
+        "quero que voce lembre",
+        "guarde essa informação",
+        "guarde essa informacao"
+    ];
+
+    return mensagem.length >= 60 ||
+        frasesImportantes.some(frase => texto.includes(frase));
+}
+
+// Procura uma possível lembrança na conversa
+async function identificarMemoria(mensagens, memoriaAtual) {
+    try {
+        const contexto = mensagens
+            .filter(item => item.role === "user")
+            .slice(-10)
+            .map(item => item.content);
+
+        const resultado = await openai.responses.create({
+            model: "gpt-4.1-mini",
+
+            instructions: `
+Você identifica informações que podem ser úteis para lembrar em conversas futuras.
+
+Sua tarefa é sugerir UMA possível memória ou responder NENHUMA.
+
+O QUE PODE SER UMA MEMÓRIA:
+- Preferências duradouras.
+- Jogos favoritos e interesses.
+- Projetos em andamento.
+- Histórias importantes contadas pelo usuário.
+- Acontecimentos marcantes que o usuário queira lembrar.
+- Informações que o usuário pediu explicitamente para guardar.
+
+REGRAS:
+- Não transforme perguntas comuns em memórias.
+- Não guarde respostas de perguntas escolares ou contas simples automaticamente.
+- Não invente informações.
+- Não use informações escritas pelo assistente como se fossem fatos do usuário.
+- Não sugira informações passageiras ou sem utilidade futura.
+- Não sugira informações pessoais sensíveis, como saúde, religião, orientação sexual ou dados privados.
+- Não repita uma memória que já esteja salva.
+- Se o usuário disser explicitamente que algo é importante ou pedir para lembrar, considere sugerir, desde que não seja informação sensível.
+- Se o usuário contar uma história, você pode sugerir um resumo curto dela.
+- Nunca salve nada. Apenas sugira.
+
+FORMATO DA RESPOSTA:
+Se encontrar algo útil, escreva uma única frase curta resumindo a informação.
+Se não encontrar, responda exatamente: NENHUMA
+
+Não use aspas, explicações ou listas.
+            `,
+
+            input: JSON.stringify({
+                mensagens: contexto,
+                memoriasJaSalvas: memoriaAtual
+            })
+        });
+
+        const sugestao = resultado.output_text
+            .trim()
+            .replace(/^["']|["']$/g, "");
+
+        if (
+            !sugestao ||
+            sugestao.toUpperCase() === "NENHUMA"
+        ) {
+            return null;
+        }
+
+        return sugestao.slice(0, 300);
+
+    } catch (erro) {
+        console.error("Erro ao identificar memória:", erro);
+        return null;
+    }
+}
+
 app.post("/chat", async (req, res) => {
     try {
         const mensagem = req.body.message;
@@ -43,7 +132,9 @@ app.post("/chat", async (req, res) => {
 
         if (!openai) {
             return res.json({
-                reply: "Eaaaai! :3 Ainda tô esperando meus créditos da API pra conversar de verdade..."
+                reply: "Eaaaai! :3 Ainda tô esperando meus créditos da API pra conversar de verdade...",
+                title: null,
+                memorySuggestion: null
             });
         }
 
@@ -154,9 +245,20 @@ Retorne somente o título.
             }
         }
 
+        // Procura uma possível memória, mas não salva nada!
+        let memorySuggestion = null;
+
+        if (pareceTerPossivelMemoria(mensagem.trim())) {
+            memorySuggestion = await identificarMemoria(
+                mensagensAnteriores,
+                memoria
+            );
+        }
+
         res.json({
             reply: resposta.output_text,
-            title: titulo
+            title: titulo,
+            memorySuggestion: memorySuggestion
         });
 
     } catch (erro) {
