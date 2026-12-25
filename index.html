@@ -11,7 +11,7 @@
 
     <div class="app">
 
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <h2>Pudim AI :3</h2>
 
             <button class="new-chat">
@@ -23,9 +23,21 @@
             <div class="history">
                 <!-- As conversas aparecerão aqui -->
             </div>
+
+            <div class="account-area">
+                <button class="account-button" id="accountButton">
+                    <span>👤</span>
+                    <span>Minha conta</span>
+                </button>
+            </div>
         </aside>
 
         <main class="main">
+
+            <button class="mobile-history-button" id="mobileHistoryButton">
+                ☰ Histórico
+            </button>
+
             <div class="container">
                 <h1>Pudim AI</h1>
                 <p>Seu companheiro de conversas e criatividade.</p>
@@ -45,6 +57,7 @@
 
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
