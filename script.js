@@ -154,6 +154,58 @@ function registrarMensagem(texto, tipo) {
     salvarConversas();
 }
 
+// Registra uma resposta em uma conversa específica
+function registrarResposta(conversa, texto) {
+    conversa.mensagens.push({
+        texto: texto,
+        tipo: "bot"
+    });
+
+    salvarConversas();
+
+    if (conversaAtual?.id === conversa.id) {
+        adicionarMensagem(texto, "bot");
+    }
+}
+
+// Pergunta antes de guardar uma possível memória
+function perguntarSobreMemoria(sugestao, conversa) {
+    if (typeof sugestao !== "string" || !sugestao.trim()) {
+        return;
+    }
+
+    const memoria = sugestao.trim().slice(0, 300);
+
+    const jaExiste = memoriaPudim.some(
+        item => item.toLowerCase() === memoria.toLowerCase()
+    );
+
+    if (jaExiste) return;
+
+    const aceitar = confirm(
+        `O Pudim encontrou uma possível lembrança! :3\n\n` +
+        `"${memoria}"\n\n` +
+        `Quer guardar isso na memória?`
+    );
+
+    if (!aceitar) {
+        return;
+    }
+
+    if (memoriaPudim.length >= 50) {
+        alert("Minha memória está cheia! :P");
+        return;
+    }
+
+    memoriaPudim.push(memoria);
+    salvarMemoria();
+
+    registrarResposta(
+        conversa,
+        "Pode deixar! Guardei essa informação na minha memória. :3"
+    );
+}
+
 async function enviarMensagem() {
     const texto = input.value.trim();
 
@@ -170,7 +222,9 @@ async function enviarMensagem() {
     if (comandoLembrar) {
         const memoria = comandoLembrar[1].trim();
 
-        if (memoriaPudim.includes(memoria)) {
+        if (memoriaPudim.some(
+            item => item.toLowerCase() === memoria.toLowerCase()
+        )) {
             input.value = "";
             registrarMensagem(texto, "user");
             registrarMensagem("Isso eu já tenho guardado! :P", "bot");
@@ -294,6 +348,14 @@ async function enviarMensagem() {
 
         if (conversaAtual?.id === idDaConversa) {
             adicionarMensagem(respostaTexto, "bot");
+        }
+
+        // Pergunta se o usuário deseja guardar a possível lembrança
+        if (dados.memorySuggestion) {
+            perguntarSobreMemoria(
+                dados.memorySuggestion,
+                conversaEncontrada
+            );
         }
 
     } catch (erro) {
