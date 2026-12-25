@@ -22,9 +22,12 @@ body {
 .sidebar {
     width: 270px;
     min-width: 270px;
+    min-height: 100vh;
     background: #171121;
     padding: 25px 18px;
     border-right: 1px solid #49306b;
+    display: flex;
+    flex-direction: column;
 }
 
 .sidebar h2 {
@@ -60,6 +63,35 @@ body {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* ÁREA DA CONTA */
+
+.account-area {
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid #49306b;
+}
+
+.account-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #69428e;
+    border-radius: 10px;
+    background: #392252;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+}
+
+.account-button:hover {
+    background: #513070;
 }
 
 /* ÁREA PRINCIPAL */
@@ -71,6 +103,7 @@ body {
     align-items: center;
     padding: 40px;
     min-width: 0;
+    position: relative;
 }
 
 .container {
@@ -157,6 +190,12 @@ button:hover {
     background: #b77aff;
 }
 
+/* BOTÃO DO HISTÓRICO */
+
+.mobile-history-button {
+    display: none;
+}
+
 /* CELULAR */
 
 @media (max-width: 600px) {
@@ -165,11 +204,22 @@ button:hover {
     }
 
     .sidebar {
-        width: 100%;
+        display: none;
+        position: fixed;
+        z-index: 10;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 280px;
         min-width: 0;
-        padding: 15px;
-        border-right: none;
-        border-bottom: 1px solid #49306b;
+        min-height: 100vh;
+        padding: 20px 15px;
+        border-right: 1px solid #49306b;
+        border-bottom: none;
+    }
+
+    .sidebar.open {
+        display: flex;
     }
 
     .sidebar h2 {
@@ -182,7 +232,7 @@ button:hover {
     }
 
     .main {
-        padding: 18px 12px;
+        padding: 65px 12px 18px;
     }
 
     .container {
@@ -216,5 +266,14 @@ button:hover {
     button {
         padding: 13px 14px;
         font-size: 14px;
+    }
+
+    .mobile-history-button {
+        display: block;
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 10px 14px;
+        z-index: 5;
     }
 }
