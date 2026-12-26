@@ -277,3 +277,67 @@ button:hover {
         z-index: 5;
     }
 }
+
+/* JANELA DA CONTA */
+
+.account-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.account-modal.open {
+    display: flex;
+}
+
+.account-box {
+    position: relative;
+    background: #1d1430;
+    border: 1px solid #69428e;
+    border-radius: 18px;
+    padding: 30px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+}
+
+.account-box h2 {
+    color: #b77aff;
+    margin-bottom: 15px;
+}
+
+.account-box p {
+    color: #b9a9ce;
+    line-height: 1.5;
+    margin-bottom: 25px;
+}
+
+.account-box button:not(.close-modal) {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.close-modal {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 8px 12px;
+    background: transparent;
+}
+
+.close-modal:hover {
+    background: #392252;
+}
+
+.google-button {
+    background: #7542a8;
+}
+
+.google-button:hover {
+    background: #9b5de5;
+}
