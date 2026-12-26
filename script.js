@@ -1,4 +1,14 @@
 
+closeAccountModal.addEventListener("click", () => {
+    accountModal.classList.remove("open");
+});
+
+// CONTINUAR SEM CONTA
+
+continueWithoutAccount.addEventListener("click", () => {
+    accountModal.classList.remove("open");
+});
+
 const input = document.querySelector("input");
 const button = document.querySelector(".input-area button");
 const chat = document.querySelector(".chat");
