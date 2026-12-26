@@ -1,19 +1,34 @@
 
-closeAccountModal.addEventListener("click", () => {
-    accountModal.classList.remove("open");
-});
+const supabaseClient = window.supabase.createClient(
+    "https://cduevrybfaeinjujyazd.supabase.co",
+    "sb_publishable_DYoR2ZIu-KRQ7B363PIkpQ_-oHzeeU7"
+);
 
-// CONTINUAR SEM CONTA
+// ELEMENTOS DA PÁGINA
 
-continueWithoutAccount.addEventListener("click", () => {
-    accountModal.classList.remove("open");
-});
-
-const input = document.querySelector("input");
+const input = document.querySelector(".input-area input");
 const button = document.querySelector(".input-area button");
 const chat = document.querySelector(".chat");
 const botaoNovaConversa = document.querySelector(".new-chat");
 const historico = document.querySelector(".history");
+
+const accountButton = document.getElementById("accountButton");
+const accountModal = document.getElementById("accountModal");
+const closeAccountModal = document.getElementById("closeAccountModal");
+const continueWithoutAccount = document.getElementById("continueWithoutAccount");
+const googleLoginButton = document.getElementById("googleLoginButton");
+const logoutButton = document.getElementById("logoutButton");
+const accountDescription = document.getElementById("accountDescription");
+
+const mobileHistoryButton = document.getElementById("mobileHistoryButton");
+const sidebar = document.getElementById("sidebar");
+
+// ESTADO DA CONTA
+
+let usuarioAtual = null;
+let sincronizacaoPronta = false;
+
+// DADOS LOCAIS
 
 let conversas = JSON.parse(localStorage.getItem("conversas")) || [];
 let conversaAtual = null;
@@ -22,18 +37,343 @@ let memoriaPudim = JSON.parse(
     localStorage.getItem("memoriaPudim") || "[]"
 );
 
-function salvarConversas() {
-    localStorage.setItem("conversas", JSON.stringify(conversas));
+// GERAR UUID PARA O SUPABASE
+
+function gerarUUID() {
+    if (crypto.randomUUID) {
+        return crypto.randomUUID();
+    }
+
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        const v = c === "x" ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
 }
 
-function salvarMemoria() {
-    localStorage.setItem("memoriaPudim", JSON.stringify(memoriaPudim));
+// SALVAR CONVERSAS
+
+function salvarConversas() {
+    localStorage.setItem("conversas", JSON.stringify(conversas));
+
+    if (usuarioAtual && sincronizacaoPronta) {
+        sincronizarConversas();
+    }
 }
+
+// SALVAR MEMÓRIAS
+
+function salvarMemoria() {
+    localStorage.setItem(
+        "memoriaPudim",
+        JSON.stringify(memoriaPudim)
+    );
+
+    if (usuarioAtual && sincronizacaoPronta) {
+        sincronizarMemorias();
+    }
+}
+
+// SINCRONIZAR CONVERSAS COM O SUPABASE
+
+async function sincronizarConversas() {
+    if (!usuarioAtual || !sincronizacaoPronta) return;
+
+    try {
+        // Garantir que todas as conversas tenham UUID
+        conversas.forEach(conversa => {
+            if (
+                typeof conversa.id !== "string" ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversa.id)
+            ) {
+                conversa.id = gerarUUID();
+            }
+        });
+
+        localStorage.setItem("conversas", JSON.stringify(conversas));
+
+        const dados = conversas.map(conversa => ({
+            id: conversa.id,
+            user_id: usuarioAtual.id,
+            titulo: conversa.titulo,
+            mensagens: conversa.mensagens,
+            atualizada_em: new Date().toISOString()
+        }));
+
+        if (dados.length > 0) {
+            const { error } = await supabaseClient
+                .from("conversas")
+                .upsert(dados, { onConflict: "id" });
+
+            if (error) throw error;
+        }
+
+        const { data: conversasNuvem, error: erroBusca } =
+            await supabaseClient
+                .from("conversas")
+                .select("id")
+                .eq("user_id", usuarioAtual.id);
+
+        if (erroBusca) throw erroBusca;
+
+        const idsLocais = conversas.map(c => c.id);
+
+        const idsExcluir = conversasNuvem
+            .filter(c => !idsLocais.includes(c.id))
+            .map(c => c.id);
+
+        if (idsExcluir.length > 0) {
+            const { error: erroExcluir } = await supabaseClient
+                .from("conversas")
+                .delete()
+                .in("id", idsExcluir);
+
+            if (erroExcluir) throw erroExcluir;
+        }
+
+    } catch (erro) {
+        console.error("Erro ao sincronizar conversas:", erro);
+    }
+}
+
+// SINCRONIZAR MEMÓRIAS COM O SUPABASE
+
+async function sincronizarMemorias() {
+    if (!usuarioAtual || !sincronizacaoPronta) return;
+
+    try {
+        const { data: memoriasNuvem, error } = await supabaseClient
+            .from("memorias")
+            .select("id, conteudo")
+            .eq("user_id", usuarioAtual.id);
+
+        if (error) throw error;
+
+        const memoriasLocais = memoriaPudim.map(m => m.toLowerCase());
+
+        const paraAdicionar = memoriaPudim.filter(memoria =>
+            !memoriasNuvem.some(
+                item => item.conteudo.toLowerCase() === memoria.toLowerCase()
+            )
+        );
+
+        if (paraAdicionar.length > 0) {
+            const { error: erroInserir } = await supabaseClient
+                .from("memorias")
+                .insert(
+                    paraAdicionar.map(conteudo => ({
+                        user_id: usuarioAtual.id,
+                        conteudo
+                    }))
+                );
+
+            if (erroInserir) throw erroInserir;
+        }
+
+        const paraExcluir = memoriasNuvem
+            .filter(item => !memoriasLocais.includes(item.conteudo.toLowerCase()))
+            .map(item => item.id);
+
+        if (paraExcluir.length > 0) {
+            const { error: erroExcluir } = await supabaseClient
+                .from("memorias")
+                .delete()
+                .in("id", paraExcluir);
+
+            if (erroExcluir) throw erroExcluir;
+        }
+
+    } catch (erro) {
+        console.error("Erro ao sincronizar memórias:", erro);
+    }
+}
+
+// CARREGAR DADOS DA NUVEM
+
+async function carregarDadosDaNuvem() {
+    if (!usuarioAtual) return;
+
+    sincronizacaoPronta = false;
+
+    try {
+        const { data: conversasNuvem, error: erroConversas } =
+            await supabaseClient
+                .from("conversas")
+                .select("*")
+                .eq("user_id", usuarioAtual.id)
+                .order("atualizada_em", { ascending: false });
+
+        if (erroConversas) throw erroConversas;
+
+        const { data: memoriasNuvem, error: erroMemorias } =
+            await supabaseClient
+                .from("memorias")
+                .select("conteudo")
+                .eq("user_id", usuarioAtual.id);
+
+        if (erroMemorias) throw erroMemorias;
+
+        // Unir conversas locais e da nuvem
+        const mapaConversas = new Map();
+
+        (conversasNuvem || []).forEach(conversa => {
+            mapaConversas.set(conversa.id, {
+                id: conversa.id,
+                titulo: conversa.titulo,
+                tituloManual: false,
+                mensagens: conversa.mensagens || []
+            });
+        });
+
+        conversas.forEach(conversa => {
+            if (
+                typeof conversa.id !== "string" ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversa.id)
+            ) {
+                conversa.id = gerarUUID();
+            }
+
+            mapaConversas.set(conversa.id, conversa);
+        });
+
+        conversas = Array.from(mapaConversas.values());
+
+        // Unir memórias locais e da nuvem
+        const mapaMemorias = new Map();
+
+        (memoriasNuvem || []).forEach(item => {
+            mapaMemorias.set(item.conteudo.toLowerCase(), item.conteudo);
+        });
+
+        memoriaPudim.forEach(memoria => {
+            mapaMemorias.set(memoria.toLowerCase(), memoria);
+        });
+
+        memoriaPudim = Array.from(mapaMemorias.values());
+
+        sincronizacaoPronta = true;
+
+        localStorage.setItem("conversas", JSON.stringify(conversas));
+        localStorage.setItem("memoriaPudim", JSON.stringify(memoriaPudim));
+
+        await sincronizarConversas();
+        await sincronizarMemorias();
+
+        atualizarHistorico();
+
+        if (conversaAtual) {
+            abrirConversa(conversaAtual.id);
+        } else if (conversas.length > 0) {
+            abrirConversa(conversas[0].id);
+        }
+
+    } catch (erro) {
+        console.error("Erro ao carregar dados:", erro);
+        alert("Não consegui carregar seus dados da nuvem. Tente novamente.");
+    }
+}
+
+// ATUALIZAR JANELA DA CONTA
+
+function atualizarConta() {
+    if (usuarioAtual) {
+        accountDescription.textContent =
+            `Você está conectado como ${usuarioAtual.email || "usuário Google"}.`;
+
+        googleLoginButton.hidden = true;
+        continueWithoutAccount.hidden = true;
+        logoutButton.hidden = false;
+    } else {
+        accountDescription.textContent =
+            "Entre para sincronizar suas conversas e memórias!";
+
+        googleLoginButton.hidden = false;
+        continueWithoutAccount.hidden = false;
+        logoutButton.hidden = true;
+    }
+}
+
+// LOGIN COM GOOGLE
+
+googleLoginButton.addEventListener("click", async () => {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+            redirectTo: window.location.origin
+        }
+    });
+
+    if (error) {
+        console.error("Erro no login:", error);
+        alert("Não consegui entrar com o Google. Tente novamente!");
+    }
+});
+
+// SAIR DA CONTA
+
+logoutButton.addEventListener("click", async () => {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        console.error("Erro ao sair:", error);
+        alert("Não consegui sair da conta.");
+        return;
+    }
+
+    accountModal.classList.remove("open");
+});
+
+// VERIFICAR SESSÃO E MUDANÇAS DE LOGIN
+
+supabaseClient.auth.onAuthStateChange((evento, session) => {
+    setTimeout(async () => {
+        usuarioAtual = session?.user || null;
+        sincronizacaoPronta = false;
+
+        atualizarConta();
+
+        if (usuarioAtual) {
+            await carregarDadosDaNuvem();
+        }
+    }, 0);
+});
+
+// JANELA DA CONTA
+
+accountButton.addEventListener("click", () => {
+    accountModal.classList.add("open");
+});
+
+closeAccountModal.addEventListener("click", () => {
+    accountModal.classList.remove("open");
+});
+
+continueWithoutAccount.addEventListener("click", () => {
+    accountModal.classList.remove("open");
+});
+
+accountModal.addEventListener("click", event => {
+    if (event.target === accountModal) {
+        accountModal.classList.remove("open");
+    }
+});
+
+// HISTÓRICO NO CELULAR
+
+if (mobileHistoryButton && sidebar) {
+    mobileHistoryButton.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+
+// REMOVER CONVERSAS VAZIAS
 
 function limparConversasVazias() {
     conversas = conversas.filter(c => c.mensagens.length > 0);
     salvarConversas();
 }
+
+// CRIAR MENSAGEM NA TELA
 
 function adicionarMensagem(texto, tipo) {
     const mensagem = document.createElement("div");
@@ -48,6 +388,8 @@ function adicionarMensagem(texto, tipo) {
     chat.scrollTop = chat.scrollHeight;
 }
 
+// ATUALIZAR HISTÓRICO
+
 function atualizarHistorico() {
     historico.innerHTML = "";
 
@@ -61,6 +403,10 @@ function atualizarHistorico() {
 
         abrir.addEventListener("click", () => {
             abrirConversa(conversa.id);
+
+            if (sidebar) {
+                sidebar.classList.remove("open");
+            }
         });
 
         const renomear = document.createElement("button");
@@ -73,6 +419,7 @@ function atualizarHistorico() {
             if (novoNome && novoNome.trim()) {
                 conversa.titulo = novoNome.trim();
                 conversa.tituloManual = true;
+
                 salvarConversas();
                 atualizarHistorico();
             }
@@ -89,6 +436,7 @@ function atualizarHistorico() {
 
             if (conversaAtual?.id === conversa.id) {
                 conversaAtual = null;
+
                 chat.innerHTML = `
                     <div class="message">
                         Eaaaai! Eu sou o Pudim! :3
@@ -108,6 +456,8 @@ function atualizarHistorico() {
     });
 }
 
+// ABRIR CONVERSA
+
 function abrirConversa(id) {
     const encontrada = conversas.find(c => c.id === id);
 
@@ -121,11 +471,13 @@ function abrirConversa(id) {
     });
 }
 
+// CRIAR NOVA CONVERSA
+
 function novaConversa() {
     limparConversasVazias();
 
     conversaAtual = {
-        id: Date.now() + Math.random(),
+        id: gerarUUID(),
         titulo: "Nova conversa",
         tituloManual: false,
         mensagens: []
@@ -145,29 +497,24 @@ function novaConversa() {
 
 botaoNovaConversa.addEventListener("click", novaConversa);
 
-button.addEventListener("click", enviarMensagem);
-
-input.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        enviarMensagem();
-    }
-});
+// REGISTRAR MENSAGEM
 
 function registrarMensagem(texto, tipo) {
     adicionarMensagem(texto, tipo);
 
     conversaAtual.mensagens.push({
-        texto: texto,
-        tipo: tipo
+        texto,
+        tipo
     });
 
     salvarConversas();
 }
 
-// Registra uma resposta em uma conversa específica
+// REGISTRAR RESPOSTA EM UMA CONVERSA ESPECÍFICA
+
 function registrarResposta(conversa, texto) {
     conversa.mensagens.push({
-        texto: texto,
+        texto,
         tipo: "bot"
     });
 
@@ -178,7 +525,8 @@ function registrarResposta(conversa, texto) {
     }
 }
 
-// Pergunta antes de guardar uma possível memória
+// PERGUNTAR ANTES DE GUARDAR UMA MEMÓRIA
+
 function perguntarSobreMemoria(sugestao, conversa) {
     if (typeof sugestao !== "string" || !sugestao.trim()) {
         return;
@@ -198,9 +546,7 @@ function perguntarSobreMemoria(sugestao, conversa) {
         `Quer guardar isso na memória?`
     );
 
-    if (!aceitar) {
-        return;
-    }
+    if (!aceitar) return;
 
     if (memoriaPudim.length >= 50) {
         alert("Minha memória está cheia! :P");
@@ -216,6 +562,8 @@ function perguntarSobreMemoria(sugestao, conversa) {
     );
 }
 
+// ENVIAR MENSAGEM
+
 async function enviarMensagem() {
     const texto = input.value.trim();
 
@@ -224,6 +572,8 @@ async function enviarMensagem() {
     if (!conversaAtual) {
         novaConversa();
     }
+
+    // COMANDO PARA LEMBRAR
 
     const comandoLembrar = texto.match(
         /^Pudim,\s*lembre que\s+(.+)$/i
@@ -256,6 +606,8 @@ async function enviarMensagem() {
         registrarMensagem("Pode deixar! Vou guardar isso na minha memória. :3", "bot");
         return;
     }
+
+    // COMANDO PARA ESQUECER
 
     const comandoEsquecer = texto.match(
         /^Pudim,\s*esqueça:\s*(.+)$/i
@@ -291,6 +643,8 @@ async function enviarMensagem() {
 
     atualizarHistorico();
     input.value = "";
+
+    // INDICADOR DE DIGITAÇÃO
 
     let digitando = null;
 
@@ -360,7 +714,8 @@ async function enviarMensagem() {
             adicionarMensagem(respostaTexto, "bot");
         }
 
-        // Pergunta se o usuário deseja guardar a possível lembrança
+        // SUGESTÃO DE MEMÓRIA
+
         if (dados.memorySuggestion) {
             perguntarSobreMemoria(
                 dados.memorySuggestion,
@@ -396,8 +751,21 @@ async function enviarMensagem() {
     }
 }
 
+// EVENTOS DO CHAT
+
+button.addEventListener("click", enviarMensagem);
+
+input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        enviarMensagem();
+    }
+});
+
+// INICIALIZAÇÃO
+
 limparConversasVazias();
 atualizarHistorico();
+atualizarConta();
 
 if (conversas.length > 0) {
     abrirConversa(conversas[conversas.length - 1].id);
