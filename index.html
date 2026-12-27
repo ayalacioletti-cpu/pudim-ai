@@ -15,21 +15,26 @@
         <aside class="sidebar" id="sidebar">
 
             <div class="sidebar-header">
-        <h2>Pudim AI :3</h2>
-        <button class="close-sidebar" id="closeSidebar">✕</button>
+                <h2>Pudim AI :3</h2>
+                <button class="close-sidebar" id="closeSidebar">✕</button>
             </div>
 
             <button class="new-chat">
                 + Nova conversa
             </button>
 
-            <h3>Histórico</h3>
+            <h3>Conversas fixadas</h3>
+            <div class="history" id="historyPinned"></div>
 
-            <div class="history">
-                <!-- As conversas aparecerão aqui -->
-            </div>
+            <h3>Histórico</h3>
+            <div class="history" id="historyActive"></div>
 
             <div class="account-area">
+                <button class="settings-button" id="settingsButton">
+                    <span>⚙️</span>
+                    <span>Configurações</span>
+                </button>
+
                 <button class="account-button" id="accountButton">
                     <span>👤</span>
                     <span>Minha conta</span>
@@ -64,6 +69,8 @@
 
     </div>
 
+    <!-- JANELA DA CONTA -->
+
     <div class="account-modal" id="accountModal">
         <div class="account-box">
             <button class="close-modal" id="closeAccountModal">✕</button>
@@ -85,6 +92,129 @@
             <button id="logoutButton" hidden>
                 Sair da conta
             </button>
+        </div>
+    </div>
+
+    <!-- JANELA DE CONFIGURAÇÕES -->
+
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-box">
+
+            <button class="close-modal" id="closeSettingsModal">✕</button>
+
+            <h2>Configurações</h2>
+
+            <div class="settings-tabs">
+                <button class="settings-tab active" data-tab="personalidade">
+                    Personalidade
+                </button>
+
+                <button class="settings-tab" data-tab="personalizacao">
+                    Personalização
+                </button>
+            </div>
+
+            <!-- PERSONALIDADE -->
+
+            <div class="settings-panel active" id="panel-personalidade">
+
+                <label class="settings-label" for="personalityStyle">
+                    Estilo do Pudim
+                </label>
+
+                <select id="personalityStyle">
+                    <option value="padrao">Padrão</option>
+                    <option value="formal">Formal</option>
+                    <option value="divertido">Divertido</option>
+                    <option value="tecnico">Técnico</option>
+                    <option value="calmo">Calmo</option>
+                </select>
+
+                <label class="settings-label" for="personalityCustom">
+                    Instruções personalizadas
+                </label>
+
+                <textarea
+                    id="personalityCustom"
+                    placeholder="Como você gostaria que o Pudim se comportasse?"
+                    rows="5"
+                    maxlength="1000"
+                ></textarea>
+
+                <p class="settings-hint">
+                    Essas instruções ajudam a personalizar as respostas.
+                </p>
+
+            </div>
+
+            <!-- PERSONALIZAÇÃO -->
+
+            <div class="settings-panel" id="panel-personalizacao">
+
+                <label class="settings-label" for="userNickname">
+                    Como o Pudim deve chamar você?
+                </label>
+
+                <input
+                    type="text"
+                    id="userNickname"
+                    placeholder="Seu apelido"
+                    maxlength="40"
+                >
+
+                <label class="settings-label" for="responseLength">
+                    Tamanho das respostas
+                </label>
+
+                <select id="responseLength">
+                    <option value="curta">Curtas</option>
+                    <option value="media">Médias</option>
+                    <option value="longa">Longas</option>
+                </select>
+
+                <label class="settings-label" for="emojiLevel">
+                    Quantidade de emojis
+                </label>
+
+                <select id="emojiLevel">
+                    <option value="pouco">Poucos</option>
+                    <option value="moderado">Moderados</option>
+                    <option value="muito">Muitos</option>
+                </select>
+
+                <label class="settings-checkbox">
+                    <input type="checkbox" id="showTimestamps">
+                    Mostrar horários das mensagens
+                </label>
+
+            </div>
+
+            <!-- CONVERSAS ARQUIVADAS -->
+
+            <div class="archived-section" id="archivedSection">
+
+                <h3>Conversas arquivadas</h3>
+
+                <button class="archived-toggle" id="archivedToggle"
+                    aria-expanded="false">
+                    Ver conversas arquivadas
+                    (<span id="archivedCount">0</span>)
+                </button>
+
+                <div class="history archived-list" id="historyArchived" hidden></div>
+
+            </div>
+
+            <div class="settings-actions">
+                <button class="secondary-btn" id="resetSettings">
+                    Restaurar padrão
+                </button>
+
+                <button class="primary-btn" id="saveSettings">
+                    Salvar alterações
+                </button>
+            </div>
+
         </div>
     </div>
 
