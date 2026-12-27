@@ -372,9 +372,3 @@ button:hover {
 .google-button:hover {
     background: #9b5de5;
 }
-.sidebar-logo {
-    width: 140px;
-    height: auto;
-    object-fit: contain;
-    display: block;
-}
