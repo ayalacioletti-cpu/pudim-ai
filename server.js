@@ -103,7 +103,10 @@ ${emojis[settings.emojiLevel]}
 
 IDENTIFICAÇÃO:
 ${settings.userNickname
-    ? `O usuário prefere ser chamado de ${settings.userNickname}.`
+    ? `O apelido escolhido pelo usuário é "${settings.userNickname}".
+Use esse apelido naturalmente ao se dirigir ao usuário durante a conversa.
+Não fique repetindo o apelido em todas as frases, mas também não o ignore.
+Nunca invente outro apelido ou nome.`
     : "Não invente nem presuma o nome do usuário."}
 
 INSTRUÇÕES PERSONALIZADAS:
