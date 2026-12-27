@@ -225,9 +225,11 @@ app.post("/chat", async (req, res) => {
     input: [
         ...mensagens,
         {
-            role: "user",
-            content: message.trim().slice(0, 5000)
-        }
+    role: "user",
+    content: `Mensagem do usuário: ${message.trim().slice(0, 5000)}
+
+Retorne sua resposta no formato JSON solicitado nas instruções.`
+}
     ],
     text: {
         format: {
