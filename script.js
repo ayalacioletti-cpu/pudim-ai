@@ -468,6 +468,14 @@ if (mobileHistoryButton && sidebar) {
     });
 }
 
+// FECHAR HISTÓRICO NO CELULAR
+
+if (closeSidebar && sidebar) {
+    closeSidebar.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+    });
+}
+
 // REMOVER CONVERSAS VAZIAS
 
 function limparConversasVazias() {
