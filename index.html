@@ -12,12 +12,11 @@
     <div class="app">
 
         <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <h2>Pudim AI :3</h2>
-        <button class="close-sidebar" id="closeSidebar">✕</button>
-</div>
-        <button class="close-sidebar" id="closeSidebar">✕</button>
-    </div>
+
+            <div class="sidebar-header">
+                <h2>Pudim AI :3</h2>
+                <button class="close-sidebar" id="closeSidebar">✕</button>
+            </div>
 
             <button class="new-chat">
                 + Nova conversa
@@ -35,6 +34,7 @@
                     <span>Minha conta</span>
                 </button>
             </div>
+
         </aside>
 
         <main class="main">
@@ -58,35 +58,37 @@
                     <button>Enviar</button>
                 </div>
             </div>
+
         </main>
 
     </div>
 
-<div class="account-modal" id="accountModal">
-    <div class="account-box">
-        <button class="close-modal" id="closeAccountModal">✕</button>
+    <div class="account-modal" id="accountModal">
+        <div class="account-box">
+            <button class="close-modal" id="closeAccountModal">✕</button>
 
-        <h2>Minha conta</h2>
+            <h2>Minha conta</h2>
 
-        <p id="accountDescription">
-            Entre para sincronizar suas conversas e memórias!
-        </p>
+            <p id="accountDescription">
+                Entre para sincronizar suas conversas e memórias!
+            </p>
 
-        <button id="googleLoginButton" class="google-button">
-            Entrar com Google
-        </button>
+            <button id="googleLoginButton" class="google-button">
+                Entrar com Google
+            </button>
 
-        <button id="continueWithoutAccount">
-            Continuar sem conta
-        </button>
+            <button id="continueWithoutAccount">
+                Continuar sem conta
+            </button>
 
-        <button id="logoutButton" hidden>
-            Sair da conta
-        </button>
+            <button id="logoutButton" hidden>
+                Sair da conta
+            </button>
+        </div>
     </div>
-</div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="script.js"></script>
+
 </body>
 </html>
