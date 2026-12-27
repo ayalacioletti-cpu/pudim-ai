@@ -12,6 +12,13 @@ const chat = document.querySelector(".chat");
 const botaoNovaConversa = document.querySelector(".new-chat");
 const historico = document.querySelector(".history");
 
+const historyPinned = document.getElementById("historyPinned");
+const historyActive = document.getElementById("historyActive");
+const historyArchived = document.getElementById("historyArchived");
+const archivedSection = document.getElementById("archivedSection");
+const archivedToggle = document.getElementById("archivedToggle");
+const archivedCount = document.getElementById("archivedCount");
+
 const accountButton = document.getElementById("accountButton");
 const accountModal = document.getElementById("accountModal");
 const closeAccountModal = document.getElementById("closeAccountModal");
@@ -24,6 +31,38 @@ const mobileHistoryButton = document.getElementById("mobileHistoryButton");
 const sidebar = document.getElementById("sidebar");
 const closeSidebar = document.getElementById("closeSidebar");
 
+const settingsButton = document.getElementById("settingsButton");
+const settingsModal = document.getElementById("settingsModal");
+const closeSettingsModal = document.getElementById("closeSettingsModal");
+
+// ELEMENTOS DAS CONFIGURAÇÕES
+
+const settingsTabs = document.querySelectorAll(".settings-tab");
+const settingsPanels = document.querySelectorAll(".settings-panel");
+
+const personalityStyle = document.getElementById("personalityStyle");
+const personalityCustom = document.getElementById("personalityCustom");
+const userNickname = document.getElementById("userNickname");
+const responseLength = document.getElementById("responseLength");
+const emojiLevel = document.getElementById("emojiLevel");
+const showTimestamps = document.getElementById("showTimestamps");
+
+const saveSettingsButton = document.getElementById("saveSettings");
+const resetSettingsButton = document.getElementById("resetSettings");
+
+// CONFIGURAÇÕES PADRÃO
+
+const configuracoesPadrao = {
+    personalityStyle: "padrao",
+    personalityCustom: "",
+    userNickname: "",
+    responseLength: "media",
+    emojiLevel: "moderado",
+    showTimestamps: false
+};
+
+let configuracoes = { ...configuracoesPadrao };
+
 // ESTADO DA CONTA
 
 let usuarioAtual = null;
@@ -34,6 +73,7 @@ let sessaoInicialProcessada = false;
 
 let conversas = [];
 let memoriaPudim = [];
+let arquivosArquivadosAbertos = false;
 
 // DADOS LOCAIS
 
@@ -107,6 +147,10 @@ function salvarConversas() {
     sincronizarConversas();
 }
 
+
+
+// SINCRONIZAR CONVERSAS
+
 function sincronizarConversas() {
     if (!usuarioAtual || !sincronizacaoPronta) return;
 
@@ -117,6 +161,8 @@ function sincronizarConversas() {
         user_id: usuarioId,
         titulo: conversa.titulo,
         mensagens: conversa.mensagens,
+        pinned: Boolean(conversa.pinned),
+        archived: Boolean(conversa.archived),
         atualizada_em: new Date().toISOString()
     }));
 
@@ -131,9 +177,7 @@ function sincronizarConversas() {
             .from("conversas")
             .upsert(dados, { onConflict: "id" });
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
     }).catch(erro => {
         console.error("Erro ao sincronizar conversas:", erro);
     });
@@ -151,19 +195,170 @@ function excluirConversaNuvem(id, usuarioId) {
             .eq("id", id)
             .eq("user_id", usuarioId);
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
     });
 }
 
-// SALVAR MEMÓRIAS
+// NORMALIZAR CONFIGURAÇÕES
+
+function normalizarConfiguracoes(dados) {
+    const estilos = ["padrao", "formal", "divertido", "tecnico", "calmo"];
+    const tamanhos = ["curta", "media", "longa"];
+    const emojis = ["pouco", "moderado", "muito"];
+
+    return {
+        personalityStyle: estilos.includes(dados?.personalityStyle)
+            ? dados.personalityStyle
+            : "padrao",
+
+        personalityCustom: String(dados?.personalityCustom || "").slice(0, 1000),
+        userNickname: String(dados?.userNickname || "").slice(0, 40),
+
+        responseLength: tamanhos.includes(dados?.responseLength)
+            ? dados.responseLength
+            : "media",
+
+        emojiLevel: emojis.includes(dados?.emojiLevel)
+            ? dados.emojiLevel
+            : "moderado",
+
+        showTimestamps: Boolean(dados?.showTimestamps)
+    };
+}
+
+// APLICAR CONFIGURAÇÕES NA INTERFACE
+
+function aplicarConfiguracoesNaUI() {
+    if (!personalityStyle) return;
+
+    personalityStyle.value = configuracoes.personalityStyle;
+    personalityCustom.value = configuracoes.personalityCustom;
+    userNickname.value = configuracoes.userNickname;
+    responseLength.value = configuracoes.responseLength;
+    emojiLevel.value = configuracoes.emojiLevel;
+    showTimestamps.checked = configuracoes.showTimestamps;
+}
+
+// CARREGAR CONFIGURAÇÕES
+
+async function carregarConfiguracoes() {
+    const chave = usuarioAtual
+        ? `pudim_${usuarioAtual.id}_configuracoes`
+        : "pudim_configuracoes";
+
+    configuracoes = normalizarConfiguracoes(
+        lerJSON(chave, configuracoesPadrao)
+    );
+
+    if (usuarioAtual) {
+        const { data, error } = await supabaseClient
+            .from("configuracoes_usuario")
+            .select("configuracoes")
+            .eq("user_id", usuarioAtual.id)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Erro ao carregar configurações:", error);
+        } else if (data?.configuracoes) {
+            configuracoes = normalizarConfiguracoes(data.configuracoes);
+        }
+    }
+
+    localStorage.setItem(chave, JSON.stringify(configuracoes));
+    aplicarConfiguracoesNaUI();
+}
+
+// SALVAR CONFIGURAÇÕES
+
+async function salvarConfiguracoes() {
+    configuracoes = normalizarConfiguracoes({
+        personalityStyle: personalityStyle.value,
+        personalityCustom: personalityCustom.value,
+        userNickname: userNickname.value,
+        responseLength: responseLength.value,
+        emojiLevel: emojiLevel.value,
+        showTimestamps: showTimestamps.checked
+    });
+
+    const chave = usuarioAtual
+        ? `pudim_${usuarioAtual.id}_configuracoes`
+        : "pudim_configuracoes";
+
+    localStorage.setItem(chave, JSON.stringify(configuracoes));
+
+    if (usuarioAtual) {
+        const { error } = await supabaseClient
+            .from("configuracoes_usuario")
+            .upsert({
+                user_id: usuarioAtual.id,
+                configuracoes,
+                atualizado_em: new Date().toISOString()
+            }, { onConflict: "user_id" });
+
+        if (error) {
+            console.error("Erro ao salvar configurações:", error);
+            alert("Não consegui sincronizar as configurações.");
+            return;
+        }
+    }
+
+    alert("Configurações salvas! :3");
+}
+
+// RESTAURAR CONFIGURAÇÕES
+
+async function restaurarConfiguracoes() {
+    if (!confirm("Deseja restaurar as configurações padrão?")) {
+        return;
+    }
+
+    configuracoes = { ...configuracoesPadrao };
+    aplicarConfiguracoesNaUI();
+
+    await salvarConfiguracoes();
+}
+
+// EVENTOS DAS CONFIGURAÇÕES
+
+settingsTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        const painel = tab.dataset.tab;
+
+        settingsTabs.forEach(item => {
+            item.classList.toggle("active", item === tab);
+        });
+
+        settingsPanels.forEach(item => {
+            item.classList.toggle(
+                "active",
+                item.id === `panel-${painel}`
+            );
+        });
+    });
+});
+
+saveSettingsButton.addEventListener("click", salvarConfiguracoes);
+resetSettingsButton.addEventListener("click", restaurarConfiguracoes);
+
+settingsButton.addEventListener("click", () => {
+    settingsModal.classList.add("open");
+});
+
+closeSettingsModal.addEventListener("click", () => {
+    settingsModal.classList.remove("open");
+});
+
+settingsModal.addEventListener("click", event => {
+    if (event.target === settingsModal) {
+        settingsModal.classList.remove("open");
+    }
+});
+
+// MEMÓRIAS
 
 function salvarMemoria() {
     salvarDadosLocais();
 }
-
-// ADICIONAR MEMÓRIA
 
 async function guardarMemoria(memoria) {
     const texto = memoria.trim().slice(0, 300);
@@ -202,9 +397,7 @@ async function guardarMemoria(memoria) {
             return false;
         }
 
-        if (usuarioAtual?.id !== usuarioId) {
-            return false;
-        }
+        if (usuarioAtual?.id !== usuarioId) return false;
     }
 
     memoriaPudim.push(texto);
@@ -212,8 +405,6 @@ async function guardarMemoria(memoria) {
 
     return true;
 }
-
-// EXCLUIR MEMÓRIA
 
 async function esquecerMemoria(texto) {
     const memoria = texto.trim().toLowerCase();
@@ -283,7 +474,9 @@ async function carregarDadosDaNuvem(usuario) {
             id: conversa.id,
             titulo: conversa.titulo,
             tituloManual: false,
-            mensagens: conversa.mensagens || []
+            mensagens: conversa.mensagens || [],
+            pinned: Boolean(conversa.pinned),
+            archived: Boolean(conversa.archived)
         }));
 
         memoriaPudim = (memoriasNuvem || []).map(item => item.conteudo);
@@ -293,16 +486,13 @@ async function carregarDadosDaNuvem(usuario) {
         salvarDadosLocais();
         atualizarHistorico();
 
-        if (conversas.length > 0) {
-            abrirConversa(conversas[0].id);
+        const primeiraAtiva = conversas.find(c => !c.archived);
+
+        if (primeiraAtiva) {
+            abrirConversa(primeiraAtiva.id);
         } else {
             conversaAtual = null;
-
-            chat.innerHTML = `
-                <div class="message">
-                    Eaaaai! Eu sou o Pudim! :3
-                </div>
-            `;
+            mostrarBoasVindas();
         }
 
     } catch (erro) {
@@ -328,21 +518,36 @@ async function carregarDadosDaNuvem(usuario) {
 // CARREGAR DADOS ANÔNIMOS
 
 function carregarDadosLocais() {
-    conversas = lerJSON("conversas", []);
+    conversas = lerJSON("conversas", []).map(conversa => ({
+        ...conversa,
+        pinned: Boolean(conversa.pinned),
+        archived: Boolean(conversa.archived)
+    }));
+
     memoriaPudim = lerJSON("memoriaPudim", []);
     conversaAtual = null;
 
     atualizarHistorico();
 
-    if (conversas.length > 0) {
-        abrirConversa(conversas[conversas.length - 1].id);
+    const primeiraAtiva = [...conversas].reverse().find(c => !c.archived);
+
+    if (primeiraAtiva) {
+        abrirConversa(primeiraAtiva.id);
     } else {
-        chat.innerHTML = `
-            <div class="message">
-                Eaaaai! Eu sou o Pudim! :3
-            </div>
-        `;
+        mostrarBoasVindas();
     }
+}
+
+// BOAS-VINDAS
+
+function mostrarBoasVindas() {
+    conversaAtual = null;
+
+    chat.innerHTML = `
+        <div class="message">
+            Eaaaai! Eu sou o Pudim! :3
+        </div>
+    `;
 }
 
 // ATUALIZAR CONTA
@@ -388,6 +593,8 @@ async function processarSessao(session) {
 
     atualizarConta();
     atualizarHistorico();
+
+    await carregarConfiguracoes();
 
     if (usuarioAtual) {
         chat.innerHTML = `
@@ -468,8 +675,6 @@ if (mobileHistoryButton && sidebar) {
     });
 }
 
-// FECHAR HISTÓRICO NO CELULAR
-
 if (closeSidebar && sidebar) {
     closeSidebar.addEventListener("click", () => {
         sidebar.classList.remove("open");
@@ -501,64 +706,152 @@ function adicionarMensagem(texto, tipo) {
     chat.scrollTop = chat.scrollHeight;
 }
 
-// ATUALIZAR HISTÓRICO
+// BAIXAR CONVERSA
 
-function atualizarHistorico() {
-    historico.innerHTML = "";
+function baixarConversa(conversa) {
+    const conteudo = [
+        `Conversa: ${conversa.titulo}`,
+        `Data da exportação: ${new Date().toLocaleString("pt-BR")}`,
+        "",
+        ...conversa.mensagens.map(mensagem => {
+            const autor = mensagem.tipo === "user" ? "Você" : "Pudim";
+            return `${autor}:\n${mensagem.texto}\n`;
+        })
+    ].join("\n");
 
-    conversas.forEach(conversa => {
-        const item = document.createElement("div");
-        item.classList.add("history-item");
+    const arquivo = new Blob(
+        [conteudo],
+        { type: "text/plain;charset=utf-8" }
+    );
 
-        const abrir = document.createElement("button");
-        abrir.textContent = conversa.titulo;
-        abrir.classList.add("history-title");
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement("a");
 
-        abrir.addEventListener("click", () => {
-            abrirConversa(conversa.id);
+    link.href = url;
+    link.download = `${conversa.titulo.replace(/[\\/:*?"<>|]/g, "_")}.txt`;
 
-            if (sidebar) {
-                sidebar.classList.remove("open");
-            }
-        });
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
 
-        const renomear = document.createElement("button");
-        renomear.textContent = "✏️";
-        renomear.title = "Renomear";
+    URL.revokeObjectURL(url);
+}
 
-        renomear.addEventListener("click", () => {
-            const novoNome = prompt("Qual será o novo nome?");
+// CRIAR BOTÃO DE AÇÃO DO HISTÓRICO
+
+function criarBotaoHistorico(texto, titulo, acao) {
+    const botao = document.createElement("button");
+
+    botao.textContent = texto;
+    botao.title = titulo;
+    botao.type = "button";
+    botao.addEventListener("click", acao);
+
+    return botao;
+}
+
+// CRIAR ITEM DE CONVERSA
+
+function criarItemHistorico(conversa) {
+    const item = document.createElement("div");
+    item.classList.add("history-item");
+
+    if (conversa.id === conversaAtual?.id) {
+        item.classList.add("selected");
+    }
+
+    const abrir = document.createElement("button");
+    abrir.textContent = conversa.titulo;
+    abrir.classList.add("history-title");
+    abrir.type = "button";
+
+    abrir.addEventListener("click", () => {
+        abrirConversa(conversa.id);
+
+        if (sidebar) {
+            sidebar.classList.remove("open");
+        }
+    });
+
+    item.appendChild(abrir);
+
+    const renomear = criarBotaoHistorico(
+        "✏️",
+        "Renomear",
+        () => {
+            const novoNome = prompt("Qual será o novo nome?", conversa.titulo);
 
             if (novoNome && novoNome.trim()) {
-                conversa.titulo = novoNome.trim();
+                conversa.titulo = novoNome.trim().slice(0, 100);
                 conversa.tituloManual = true;
 
                 salvarConversas();
                 atualizarHistorico();
             }
-        });
+        }
+    );
 
-        const excluir = document.createElement("button");
-        excluir.textContent = "🗑️";
-        excluir.title = "Excluir";
+    item.appendChild(renomear);
 
-        excluir.addEventListener("click", async () => {
+    item.appendChild(criarBotaoHistorico(
+        "⬇️",
+        "Baixar conversa",
+        () => baixarConversa(conversa)
+    ));
+
+    if (conversa.archived) {
+        item.appendChild(criarBotaoHistorico(
+            "↩️",
+            "Desarquivar",
+            () => {
+                conversa.archived = false;
+                conversa.pinned = false;
+
+                salvarConversas();
+                atualizarHistorico();
+            }
+        ));
+    } else {
+        item.appendChild(criarBotaoHistorico(
+            conversa.pinned ? "📌" : "📍",
+            conversa.pinned ? "Desafixar" : "Fixar",
+            () => {
+                conversa.pinned = !conversa.pinned;
+
+                salvarConversas();
+                atualizarHistorico();
+            }
+        ));
+
+        item.appendChild(criarBotaoHistorico(
+            "📦",
+            "Arquivar",
+            () => {
+                conversa.archived = true;
+                conversa.pinned = false;
+
+                if (conversaAtual?.id === conversa.id) {
+                    mostrarBoasVindas();
+                }
+
+                salvarConversas();
+                atualizarHistorico();
+            }
+        ));
+    }
+
+    const excluir = criarBotaoHistorico(
+        "🗑️",
+        "Excluir",
+        async () => {
             if (!confirm("Quer mesmo excluir esta conversa?")) return;
 
             const usuarioId = usuarioAtual?.id;
 
-            conversas = conversas.filter(
-                c => c.id !== conversa.id
-            );
+            conversas = conversas.filter(c => c.id !== conversa.id);
 
             if (conversaAtual?.id === conversa.id) {
-                conversaAtual = null;
-
-                chat.innerHTML = `
-                    <div class="message">
-                        Eaaaai! Eu sou o Pudim! :3
-                    </div>
-                `;
+                mostrarBoasVindas();
             }
 
             salvarConversas();
@@ -573,13 +866,93 @@ function atualizarHistorico() {
             }
 
             atualizarHistorico();
+        }
+    );
+
+    item.appendChild(excluir);
+
+    return item;
+}
+
+// ATUALIZAR HISTÓRICO
+
+function atualizarHistorico() {
+    const fixadas = conversas.filter(
+        conversa => conversa.pinned && !conversa.archived
+    );
+
+    const ativas = conversas.filter(
+        conversa => !conversa.pinned && !conversa.archived
+    );
+
+    const arquivadas = conversas.filter(
+        conversa => conversa.archived
+    );
+
+    // MODO COM SEÇÕES SEPARADAS
+
+    if (historyPinned && historyActive && historyArchived) {
+        historyPinned.innerHTML = "";
+        historyActive.innerHTML = "";
+        historyArchived.innerHTML = "";
+
+        fixadas.forEach(conversa => {
+            historyPinned.appendChild(criarItemHistorico(conversa));
         });
 
-        item.appendChild(abrir);
-        item.appendChild(renomear);
-        item.appendChild(excluir);
+        ativas.forEach(conversa => {
+            historyActive.appendChild(criarItemHistorico(conversa));
+        });
 
-        historico.appendChild(item);
+        arquivadas.forEach(conversa => {
+            historyArchived.appendChild(criarItemHistorico(conversa));
+        });
+
+        if (archivedCount) {
+            archivedCount.textContent = arquivadas.length;
+        }
+
+       if (archivedSection) {
+    archivedSection.hidden = false;
+}
+
+        historyArchived.hidden = !arquivosArquivadosAbertos;
+
+        if (archivedToggle) {
+            archivedToggle.setAttribute(
+                "aria-expanded",
+                String(arquivosArquivadosAbertos)
+            );
+        }
+
+        return;
+    }
+
+    // MODO DE COMPATIBILIDADE COM HISTÓRICO ANTIGO
+
+    if (!historico) return;
+
+    historico.innerHTML = "";
+
+    [...fixadas, ...ativas, ...arquivadas].forEach(conversa => {
+        historico.appendChild(criarItemHistorico(conversa));
+    });
+}
+
+// ABRIR E FECHAR ARQUIVADAS
+
+if (archivedToggle) {
+    archivedToggle.addEventListener("click", () => {
+        arquivosArquivadosAbertos = !arquivosArquivadosAbertos;
+
+        if (historyArchived) {
+            historyArchived.hidden = !arquivosArquivadosAbertos;
+        }
+
+        archivedToggle.setAttribute(
+            "aria-expanded",
+            String(arquivosArquivadosAbertos)
+        );
     });
 }
 
@@ -588,7 +961,7 @@ function atualizarHistorico() {
 function abrirConversa(id) {
     const encontrada = conversas.find(c => c.id === id);
 
-    if (!encontrada) return;
+    if (!encontrada || encontrada.archived) return;
 
     conversaAtual = encontrada;
     chat.innerHTML = "";
@@ -596,6 +969,8 @@ function abrirConversa(id) {
     conversaAtual.mensagens.forEach(mensagem => {
         adicionarMensagem(mensagem.texto, mensagem.tipo);
     });
+
+    atualizarHistorico();
 }
 
 // CRIAR NOVA CONVERSA
@@ -608,20 +983,19 @@ function novaConversa() {
 
     limparConversasVazias();
 
+    // Mostrar boas-vindas antes de selecionar a conversa
+    mostrarBoasVindas();
+
     conversaAtual = {
         id: gerarUUID(),
         titulo: "Nova conversa",
         tituloManual: false,
-        mensagens: []
+        mensagens: [],
+        pinned: false,
+        archived: false
     };
 
     conversas.push(conversaAtual);
-
-    chat.innerHTML = `
-        <div class="message">
-            Eaaaai! Eu sou o Pudim! :3
-        </div>
-    `;
 
     salvarConversas();
     atualizarHistorico();
@@ -773,8 +1147,8 @@ async function enviarMensagem() {
     const primeiraMensagem = conversaAtual.mensagens.length === 0;
 
     registrarMensagem(texto, "user");
-
     atualizarHistorico();
+
     input.value = "";
 
     let digitando = null;
@@ -806,6 +1180,7 @@ async function enviarMensagem() {
                 message: texto,
                 history: conversaDestino.mensagens.slice(0, -1),
                 memory: memoriaPudim,
+                settings: configuracoes,
                 generateTitle:
                     primeiraMensagem && !conversaDestino.tituloManual
             })
@@ -901,3 +1276,26 @@ chat.innerHTML = `
 `;
 
 atualizarConta();
+
+async function inicializarPudim() {
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
+
+        if (error) {
+            throw error;
+        }
+
+        await processarSessao(data.session);
+
+    } catch (erro) {
+        console.error("Erro ao inicializar o Pudim:", erro);
+
+        chat.innerHTML = `
+            <div class="message">
+                Não consegui verificar sua conta. Tente atualizar a página.
+            </div>
+        `;
+    }
+}
+
+inicializarPudim();
