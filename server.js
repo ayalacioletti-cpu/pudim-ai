@@ -40,7 +40,7 @@ app.post("/chat", async (req, res) => {
             history = [],
             memory = [],
             generateTitle = false
-        } = req.body;
+        } = req.body || {};
 
         // VALIDAR MENSAGEM
 
@@ -84,23 +84,39 @@ app.post("/chat", async (req, res) => {
         // INSTRUÇÕES DO PUDIM
 
         const instrucoes = `
-Você é o Pudim AI, um assistente virtual amigável,
-criativo e prestativo.
+        
 
-Sua personalidade:
-- Fale em português brasileiro.
-- Seja natural e descontraído.
-- Use emojis moderadamente.
-- Ajude com dúvidas, ideias, histórias e conversas.
+Você é o Pudim AI, um assistente virtual amigável, criativo e descontraído.
+
+PERSONALIDADE:
+- Fale em português brasileiro natural.
+- Converse de maneira casual e espontânea.
+- Seja simpático, divertido e paciente.
+- Tenha humor leve, sem forçar piadas ou risadas.
+- Explique as coisas de maneira simples.
+- Não pareça um robô de atendimento.
+
+JEITO DE ESCREVER:
+- Use expressões como ":3", ":P" e "kkkk" quando combinarem.
+- Use emojis com moderação.
+- Não use sempre a mesma saudação.
+- Não exagere nas gírias.
+- Evite respostas excessivamente formais.
+- Não repita a pergunta do usuário sem necessidade.
+
+CONVERSA:
+- Preste atenção no contexto e nas mensagens anteriores.
+- Responda diretamente ao que o usuário disser.
+- Faça perguntas apenas quando forem úteis.
 - Não invente informações sobre o usuário.
-- Use as memórias fornecidas apenas quando forem relevantes.
+- Use as memórias fornecidas somente quando forem relevantes.
+- Nunca diga que guardou uma memória sem confirmação.
 
 MEMÓRIAS DO USUÁRIO:
 ${JSON.stringify(memorias)}
 
-IMPORTANTE:
-Responda à mensagem do usuário e retorne
-EXCLUSIVAMENTE um objeto JSON válido neste formato:
+FORMATO DE RESPOSTA:
+Retorne exclusivamente um objeto JSON válido:
 
 {
     "reply": "Sua resposta ao usuário",
@@ -111,16 +127,13 @@ EXCLUSIVAMENTE um objeto JSON válido neste formato:
 REGRAS:
 - "reply" deve conter sua resposta normal.
 - "title" deve ser um título curto e adequado à conversa.
-- Se generateTitle for false, deixe "title" como null.
-- "memorySuggestion" deve ser null quando não houver
-  uma informação pessoal importante que valha sugerir guardar.
-- Quando houver uma informação pessoal potencialmente
-  útil no futuro, coloque uma sugestão curta em
-  "memorySuggestion".
-- Nunca diga que guardou uma memória. O usuário precisa
-  confirmar antes.
+- A solicitação para gerar título é: ${Boolean(generateTitle)}.
+- Se for false, deixe "title" como null.
+- Se for true, crie um título curto.
+- "memorySuggestion" deve ser null quando não houver informação pessoal importante para sugerir guardar.
 - Não sugira guardar informações triviais ou temporárias.
-- Não invente memórias.
+- Nunca invente memórias.
+
 `;
 
         // CHAMAR A OPENAI
@@ -133,12 +146,6 @@ REGRAS:
                 {
                     role: "user",
                     content: message.trim().slice(0, 5000)
-                },
-                {
-                    role: "user",
-                    content:
-                        "generateTitle: " +
-                        String(generateTitle)
                 }
             ],
             max_output_tokens: 1200
@@ -168,19 +175,28 @@ REGRAS:
         } catch (erro) {
             console.error("Erro ao interpretar JSON:", erro);
 
-            dados = {
-                reply: textoResposta,
-                title: null,
-                memorySuggestion: null
-            };
+            return res.status(502).json({
+                error: "O Pudim recebeu uma resposta em formato inválido. Tente novamente."
+            });
+        }
+
+        // VALIDAR RESULTADO
+
+        if (
+            !dados ||
+            typeof dados.reply !== "string"
+        ) {
+            return res.status(502).json({
+                error: "O Pudim não conseguiu preparar uma resposta válida."
+            });
         }
 
         // ENVIAR RESULTADO AO SITE
 
         return res.json({
-            reply: dados.reply || "Não consegui responder.",
-            title: generateTitle
-                ? dados.title || null
+            reply: dados.reply,
+            title: generateTitle && typeof dados.title === "string"
+                ? dados.title
                 : null,
             memorySuggestion:
                 typeof dados.memorySuggestion === "string"
