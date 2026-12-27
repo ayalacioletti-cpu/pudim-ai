@@ -25,6 +25,130 @@ const openai = process.env.OPENAI_API_KEY
     })
     : null;
 
+// CONFIGURAÇÕES PADRÃO
+
+const configuracoesPadrao = {
+    personalityStyle: "padrao",
+    personalityCustom: "",
+    userNickname: "",
+    responseLength: "media",
+    emojiLevel: "moderado"
+};
+
+// NORMALIZAR CONFIGURAÇÕES
+
+function normalizarConfiguracoes(settings) {
+    if (!settings || typeof settings !== "object") {
+        return configuracoesPadrao;
+    }
+
+    const estilos = ["padrao", "formal", "divertido", "tecnico", "calmo"];
+    const tamanhos = ["curta", "media", "longa"];
+    const emojis = ["pouco", "moderado", "muito"];
+
+    return {
+        personalityStyle: estilos.includes(settings.personalityStyle)
+            ? settings.personalityStyle
+            : "padrao",
+
+        personalityCustom: typeof settings.personalityCustom === "string"
+            ? settings.personalityCustom.slice(0, 1000)
+            : "",
+
+        userNickname: typeof settings.userNickname === "string"
+            ? settings.userNickname.slice(0, 40)
+            : "",
+
+        responseLength: tamanhos.includes(settings.responseLength)
+            ? settings.responseLength
+            : "media",
+
+        emojiLevel: emojis.includes(settings.emojiLevel)
+            ? settings.emojiLevel
+            : "moderado"
+    };
+}
+
+// CRIAR INSTRUÇÕES PERSONALIZADAS
+
+function criarInstrucoes(settings, memorias, generateTitle) {
+    const estilos = {
+        padrao: "Seja amigável, natural e descontraído.",
+        formal: "Use uma linguagem educada, organizada e mais formal.",
+        divertido: "Tenha um jeito divertido, criativo e bem-humorado, sem exagerar.",
+        tecnico: "Seja preciso, organizado e explique conceitos técnicos claramente.",
+        calmo: "Use um tom tranquilo, paciente e acolhedor."
+    };
+
+    const tamanhos = {
+        curta: "Prefira respostas curtas e diretas.",
+        media: "Use respostas de tamanho médio, com explicações quando necessário.",
+        longa: "Forneça respostas detalhadas quando o assunto precisar."
+    };
+
+    const emojis = {
+        pouco: "Evite emojis e emoticons.",
+        moderado: "Use emojis e emoticons moderadamente.",
+        muito: "Use emojis e emoticons com frequência, sem prejudicar a clareza."
+    };
+
+    return `
+Você é o Pudim AI, um assistente virtual amigável, criativo e descontraído.
+
+PERSONALIDADE:
+${estilos[settings.personalityStyle]}
+
+${tamanhos[settings.responseLength]}
+${emojis[settings.emojiLevel]}
+
+IDENTIFICAÇÃO:
+${settings.userNickname
+    ? `O usuário prefere ser chamado de ${settings.userNickname}.`
+    : "Não invente nem presuma o nome do usuário."}
+
+INSTRUÇÕES PERSONALIZADAS:
+${settings.personalityCustom || "Nenhuma instrução adicional."}
+
+JEITO DE ESCREVER:
+- Fale em português brasileiro natural.
+- Explique as coisas de maneira simples.
+- Não pareça um robô de atendimento.
+- Não exagere nas gírias.
+- Não repita sempre a mesma saudação.
+- Não repita a pergunta do usuário sem necessidade.
+
+CONVERSA:
+- Preste atenção no contexto e nas mensagens anteriores.
+- Responda diretamente ao que o usuário disser.
+- Faça perguntas apenas quando forem úteis.
+- Não invente informações sobre o usuário.
+- Use as memórias fornecidas somente quando forem relevantes.
+- Nunca diga que guardou uma memória sem confirmação.
+
+MEMÓRIAS DO USUÁRIO:
+${JSON.stringify(memorias)}
+
+FORMATO DE RESPOSTA:
+Retorne exclusivamente um objeto JSON válido:
+
+{
+    "reply": "Sua resposta ao usuário",
+    "title": "Título curto da conversa",
+    "memorySuggestion": null
+}
+
+REGRAS:
+- "reply" deve conter sua resposta normal.
+- "title" deve ser um título curto e adequado à conversa.
+- A solicitação para gerar título é: ${Boolean(generateTitle)}.
+- Se for false, deixe "title" como null.
+- Se for true, crie um título curto.
+- "memorySuggestion" deve ser null quando não houver informação pessoal importante para sugerir guardar.
+- Não sugira guardar informações triviais ou temporárias.
+- Nunca invente memórias.
+`;
+}
+
 // ROTA PRINCIPAL DO CHAT
 
 app.post("/chat", async (req, res) => {
@@ -39,10 +163,9 @@ app.post("/chat", async (req, res) => {
             message,
             history = [],
             memory = [],
-            generateTitle = false
+            generateTitle = false,
+            settings = {}
         } = req.body || {};
-
-        // VALIDAR MENSAGEM
 
         if (
             typeof message !== "string" ||
@@ -81,60 +204,15 @@ app.post("/chat", async (req, res) => {
                 .map(item => item.slice(0, 300))
             : [];
 
-        // INSTRUÇÕES DO PUDIM
+        // PREPARAR CONFIGURAÇÕES
 
-        const instrucoes = `
-        
+        const configuracoes = normalizarConfiguracoes(settings);
 
-Você é o Pudim AI, um assistente virtual amigável, criativo e descontraído.
-
-PERSONALIDADE:
-- Fale em português brasileiro natural.
-- Converse de maneira casual e espontânea.
-- Seja simpático, divertido e paciente.
-- Tenha humor leve, sem forçar piadas ou risadas.
-- Explique as coisas de maneira simples.
-- Não pareça um robô de atendimento.
-
-JEITO DE ESCREVER:
-- Use expressões como ":3", ":P" e "kkkk" quando combinarem.
-- Use emojis com moderação.
-- Não use sempre a mesma saudação.
-- Não exagere nas gírias.
-- Evite respostas excessivamente formais.
-- Não repita a pergunta do usuário sem necessidade.
-
-CONVERSA:
-- Preste atenção no contexto e nas mensagens anteriores.
-- Responda diretamente ao que o usuário disser.
-- Faça perguntas apenas quando forem úteis.
-- Não invente informações sobre o usuário.
-- Use as memórias fornecidas somente quando forem relevantes.
-- Nunca diga que guardou uma memória sem confirmação.
-
-MEMÓRIAS DO USUÁRIO:
-${JSON.stringify(memorias)}
-
-FORMATO DE RESPOSTA:
-Retorne exclusivamente um objeto JSON válido:
-
-{
-    "reply": "Sua resposta ao usuário",
-    "title": "Título curto da conversa",
-    "memorySuggestion": null
-}
-
-REGRAS:
-- "reply" deve conter sua resposta normal.
-- "title" deve ser um título curto e adequado à conversa.
-- A solicitação para gerar título é: ${Boolean(generateTitle)}.
-- Se for false, deixe "title" como null.
-- Se for true, crie um título curto.
-- "memorySuggestion" deve ser null quando não houver informação pessoal importante para sugerir guardar.
-- Não sugira guardar informações triviais ou temporárias.
-- Nunca invente memórias.
-
-`;
+        const instrucoes = criarInstrucoes(
+            configuracoes,
+            memorias,
+            generateTitle
+        );
 
         // CHAMAR A OPENAI
 
