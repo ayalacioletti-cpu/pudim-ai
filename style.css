@@ -30,10 +30,29 @@ body {
     flex-direction: column;
 }
 
-.sidebar h2 {
+/* CABEÇALHO DA BARRA LATERAL */
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sidebar-header h2 {
     color: #b77aff;
     font-size: 24px;
     margin-bottom: 28px;
+}
+
+.close-sidebar {
+    display: none;
+    background: transparent;
+    padding: 8px 12px;
+    margin-bottom: 20px;
+}
+
+.close-sidebar:hover {
+    background: #392252;
 }
 
 .new-chat {
@@ -222,9 +241,21 @@ button:hover {
         display: flex;
     }
 
-    .sidebar h2 {
+    .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sidebar-header h2 {
         font-size: 20px;
         margin-bottom: 15px;
+    }
+
+    .close-sidebar {
+        display: block;
+        margin-bottom: 15px;
+        padding: 8px 12px;
     }
 
     .new-chat {
