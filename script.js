@@ -22,6 +22,7 @@ const accountDescription = document.getElementById("accountDescription");
 
 const mobileHistoryButton = document.getElementById("mobileHistoryButton");
 const sidebar = document.getElementById("sidebar");
+const closeSidebar = document.getElementById("closeSidebar");
 
 // ESTADO DA CONTA
 
