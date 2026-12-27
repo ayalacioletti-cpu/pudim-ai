@@ -220,24 +220,24 @@ app.post("/chat", async (req, res) => {
         // CHAMAR A OPENAI
 
         const resposta = await openai.responses.create({
-    model: "gpt-4.1-mini",
-    instructions: instrucoes,
-    input: [
-        ...mensagens,
-        {
-    role: "user",
-    content: `Mensagem do usuário: ${message.trim().slice(0, 5000)}
+            model: "gpt-4.1-mini",
+            instructions: instrucoes,
+            input: [
+                ...mensagens,
+                {
+                    role: "user",
+                    content: `Mensagem do usuário: ${message.trim().slice(0, 5000)}
 
-Retorne sua resposta no formato JSON solicitado nas instruções.`
-}
-    ],
-    text: {
-        format: {
-            type: "json_object"
-        }
-    },
-    max_output_tokens: 1200
-});
+Retorne sua resposta exclusivamente no formato json válido solicitado nas instruções.`
+                }
+            ],
+            text: {
+                format: {
+                    type: "json_object"
+                }
+            },
+            max_output_tokens: 1200
+        });
 
         // EXTRAIR RESPOSTA
 
