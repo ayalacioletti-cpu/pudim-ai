@@ -81,10 +81,22 @@ function criarInstrucoes(settings, memorias, generateTitle) {
     };
 
     const tamanhos = {
-        curta: "Prefira respostas curtas e diretas.",
-        media: "Use respostas de tamanho médio, com explicações quando necessário.",
-        longa: "Forneça respostas detalhadas quando o assunto precisar."
-    };
+    curta: `
+- Responda de maneira curta e direta.
+- Prefira aproximadamente 1 a 3 parágrafos.
+- Evite explicações desnecessárias.
+`,
+    media: `
+- Use respostas de tamanho médio.
+- Explique o necessário sem prolongar demais.
+`,
+    longa: `
+- Dê respostas detalhadas e bem explicadas.
+- Desenvolva os pontos importantes do assunto.
+- Use exemplos quando forem úteis.
+`
+};
+
 
     const emojis = {
         pouco: "Evite emojis e emoticons.",
@@ -236,7 +248,10 @@ Retorne sua resposta exclusivamente no formato json válido solicitado nas instr
                     type: "json_object"
                 }
             },
-            max_output_tokens: 1200
+            max_output_tokens:
+    configuracoes.responseLength === "curta" ? 500 :
+    configuracoes.responseLength === "longa" ? 3000 :
+    1500
         });
 
         // EXTRAIR RESPOSTA
