@@ -15,7 +15,7 @@
         <aside class="sidebar" id="sidebar">
 
             <div class="sidebar-header">
-              <h2>Pudim IA</h2>
+                <h2>Pudim IA</h2>
                 <button class="close-sidebar" id="closeSidebar">✕</button>
             </div>
 
@@ -34,11 +34,6 @@
                     <span>⚙️</span>
                     <span>Configurações</span>
                 </button>
-
-                <button class="account-button" id="accountButton">
-                    <span>👤</span>
-                    <span>Minha conta</span>
-                </button>
             </div>
 
         </aside>
@@ -50,7 +45,7 @@
             </button>
 
             <div class="container">
-            <h1>Pudim IA</h1>
+                <h1>Pudim IA</h1>
                 <p>Seu companheiro de conversas e criatividade.</p>
 
                 <div class="chat">
@@ -60,40 +55,13 @@
                 </div>
 
                 <div class="input-area">
-                    
-                 <input type="text" placeholder="Mande uma mensagem...">
-                  <button type="button" id="sendButton">Enviar</button>
+                    <input type="text" placeholder="Mande uma mensagem...">
+                    <button type="button" id="sendButton">Enviar</button>
                 </div>
             </div>
 
         </main>
 
-    </div>
-
-    <!-- JANELA DA CONTA -->
-
-    <div class="account-modal" id="accountModal">
-        <div class="account-box">
-            <button class="close-modal" id="closeAccountModal">✕</button>
-
-            <h2>Minha conta</h2>
-
-            <p id="accountDescription">
-                Entre para sincronizar suas conversas e memórias!
-            </p>
-
-            <button id="googleLoginButton" class="google-button">
-                Entrar com Google
-            </button>
-
-            <button id="continueWithoutAccount">
-                Continuar sem conta
-            </button>
-
-            <button id="logoutButton" hidden>
-                Sair da conta
-            </button>
-        </div>
     </div>
 
     <!-- JANELA DE CONFIGURAÇÕES -->
@@ -106,6 +74,7 @@
             <h2>Configurações</h2>
 
             <div class="settings-tabs">
+
                 <button class="settings-tab active" data-tab="personalidade">
                     Personalidade
                 </button>
@@ -113,6 +82,15 @@
                 <button class="settings-tab" data-tab="personalizacao">
                     Personalização
                 </button>
+
+                <button class="settings-tab" data-tab="arquivadas">
+                    Conversas arquivadas
+                </button>
+
+                <button class="settings-tab" data-tab="conta">
+                    Minha conta
+                </button>
+
             </div>
 
             <!-- PERSONALIDADE -->
@@ -192,21 +170,70 @@
 
             <!-- CONVERSAS ARQUIVADAS -->
 
-            <div class="archived-section" id="archivedSection">
+            <div class="settings-panel" id="panel-arquivadas">
 
-                <h3>Conversas arquivadas</h3>
+                <h3>Arquivar conversas</h3>
 
-                <button class="archived-toggle" id="archivedToggle"
-                    aria-expanded="false">
-                    Ver conversas arquivadas
-                    (<span id="archivedCount">0</span>)
-                </button>
+                <p class="settings-hint">
+                    Escolha uma conversa do histórico para arquivá-la.
+                </p>
 
-                <div class="history archived-list" id="historyArchived" hidden></div>
+                <div
+                    class="history archive-available-list"
+                    id="archiveAvailableList"
+                ></div>
+
+                <p class="settings-hint" id="archiveAvailableEmpty" hidden>
+                    Não há conversas disponíveis para arquivar.
+                </p>
+
+                <div class="archive-divider"></div>
+
+                <h3>Já arquivadas</h3>
+
+                <p class="settings-hint">
+                    Suas conversas guardadas ficam aqui.
+                </p>
+
+                <div
+                    class="history archived-list"
+                    id="archiveStoredList"
+                ></div>
+
+                <p class="settings-hint" id="archiveStoredEmpty" hidden>
+                    Nenhuma conversa foi arquivada ainda.
+                </p>
 
             </div>
 
+            <!-- MINHA CONTA -->
+
+            <div class="settings-panel" id="panel-conta">
+
+                <h3>Minha conta</h3>
+
+                <p id="accountDescription">
+                    Entre para sincronizar suas conversas e memórias!
+                </p>
+
+                <button id="googleLoginButton" class="google-button">
+                    Entrar com Google
+                </button>
+
+                <button id="continueWithoutAccount">
+                    Continuar sem conta
+                </button>
+
+                <button id="logoutButton" hidden>
+                    Sair da conta
+                </button>
+
+            </div>
+
+            <!-- AÇÕES DAS CONFIGURAÇÕES -->
+
             <div class="settings-actions">
+
                 <button class="secondary-btn" id="resetSettings">
                     Restaurar padrão
                 </button>
@@ -214,6 +241,7 @@
                 <button class="primary-btn" id="saveSettings">
                     Salvar alterações
                 </button>
+
             </div>
 
         </div>
