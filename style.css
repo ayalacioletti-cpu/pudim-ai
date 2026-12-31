@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -157,6 +158,7 @@ button {
     border: none;
     border-radius: 6px;
     font-size: 13px;
+    flex-shrink: 0;
 }
 
 .history-action:hover {
@@ -175,34 +177,7 @@ button {
     padding: 8px;
 }
 
-/* ARQUIVADAS */
-
-.archived-section {
-    margin-top: 12px;
-}
-
-.archived-toggle {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
-    background: #21172f;
-    color: #cbb8df;
-    border: 1px solid #382849;
-    border-radius: 9px;
-    text-align: left;
-}
-
-.archived-toggle:hover {
-    background: #30213f;
-}
-
-.archived-list {
-    margin-top: 8px;
-}
-
-/* ÁREA DA CONTA */
+/* ÁREA DA CONTA NA SIDEBAR */
 
 .account-area {
     margin-top: auto;
@@ -213,7 +188,6 @@ button {
     gap: 8px;
 }
 
-.account-button,
 .settings-button {
     width: 100%;
     display: flex;
@@ -228,7 +202,6 @@ button {
     transition: 0.2s;
 }
 
-.account-button:hover,
 .settings-button:hover {
     background: #38264f;
 }
@@ -355,9 +328,8 @@ button {
     cursor: not-allowed;
 }
 
-/* MODAL DA CONTA */
+/* MODAL DE CONFIGURAÇÕES */
 
-.account-modal,
 .settings-modal {
     position: fixed;
     inset: 0;
@@ -369,66 +341,9 @@ button {
     z-index: 100;
 }
 
-.account-modal.open,
 .settings-modal.open {
     display: flex;
 }
-
-.account-box {
-    position: relative;
-    width: 100%;
-    max-width: 400px;
-    padding: 30px;
-    background: #21172f;
-    border: 1px solid #49345f;
-    border-radius: 15px;
-    text-align: center;
-}
-
-.account-box h2 {
-    margin-bottom: 12px;
-    color: #e4ccff;
-}
-
-.account-box p {
-    color: #bba8d4;
-    margin-bottom: 20px;
-    line-height: 1.5;
-}
-
-.account-box button:not(.close-modal) {
-    width: 100%;
-    padding: 12px;
-    margin-top: 10px;
-    background: #352346;
-    color: white;
-    border: 1px solid #49345f;
-    border-radius: 9px;
-}
-
-.account-box button:not(.close-modal):hover {
-    background: #49305f;
-}
-
-.google-button {
-    background: #7545ad !important;
-}
-
-.google-button:hover {
-    background: #8957c5 !important;
-}
-
-.close-modal {
-    position: absolute;
-    top: 12px;
-    right: 14px;
-    background: transparent;
-    color: white;
-    border: none;
-    font-size: 20px;
-}
-
-/* CONFIGURAÇÕES */
 
 .settings-box {
     position: relative;
@@ -447,19 +362,33 @@ button {
     margin-bottom: 20px;
 }
 
+.close-modal {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 20px;
+}
+
+/* ABAS */
+
 .settings-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 22px;
     border-bottom: 1px solid #49345f;
 }
 
 .settings-tab {
-    padding: 11px 14px;
+    padding: 11px 12px;
     background: transparent;
     color: #bba8d4;
     border: none;
     border-bottom: 2px solid transparent;
+    transition: 0.2s;
 }
 
 .settings-tab:hover {
@@ -478,6 +407,8 @@ button {
 .settings-panel.active {
     display: block;
 }
+
+/* CAMPOS DAS CONFIGURAÇÕES */
 
 .settings-label {
     display: block;
@@ -536,6 +467,76 @@ button {
     width: 17px;
     height: 17px;
 }
+
+/* CONVERSAS ARQUIVADAS */
+
+.archive-available-list,
+.archived-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 230px;
+    overflow-y: auto;
+    margin-top: 12px;
+}
+
+.archive-divider {
+    height: 1px;
+    background: #49345f;
+    margin: 25px 0;
+}
+
+#panel-arquivadas h3,
+#panel-conta h3 {
+    color: #e4ccff;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+#panel-arquivadas .history-item {
+    width: 100%;
+}
+
+#panel-arquivadas .history-action {
+    min-width: 27px;
+}
+
+#panel-arquivadas .settings-hint[hidden] {
+    display: none;
+}
+
+/* MINHA CONTA */
+
+#panel-conta p {
+    color: #bba8d4;
+    line-height: 1.5;
+    margin: 12px 0 18px;
+}
+
+#panel-conta button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: #352346;
+    color: white;
+    border: 1px solid #49345f;
+    border-radius: 9px;
+    transition: 0.2s;
+}
+
+#panel-conta button:hover {
+    background: #49305f;
+}
+
+#panel-conta .google-button {
+    background: #7545ad;
+}
+
+#panel-conta .google-button:hover {
+    background: #8957c5;
+}
+
+/* BOTÕES DE CONFIGURAÇÕES */
 
 .settings-actions {
     display: flex;
@@ -647,20 +648,26 @@ button {
 
     .settings-box {
         padding: 22px 18px;
+        max-height: 94vh;
+    }
+
+    .settings-tabs {
+        gap: 4px;
+    }
+
+    .settings-tab {
+        padding: 10px;
+        font-size: 13px;
     }
 }
 
 @media (max-width: 400px) {
-    .settings-tabs {
-        gap: 2px;
+    .settings-actions {
+        flex-direction: column;
     }
 
     .settings-tab {
-        padding: 10px 8px;
+        padding: 9px 7px;
         font-size: 12px;
-    }
-
-    .settings-actions {
-        flex-direction: column;
     }
 }
