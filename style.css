@@ -998,3 +998,431 @@ button {
         padding: 20px;
     }
 }
+
+
+/* ========================================
+   PUDIM IA — TEMAS E CORES
+======================================== */
+
+/* TEMA ROXO (PADRÃO) */
+:root,
+:root[data-theme="roxo"] {
+    --page-bg: #100b1c;
+    --sidebar-bg: #1a1229;
+    --surface: #191225;
+    --surface-2: #21172f;
+    --surface-3: #251a37;
+    --surface-hover: #332447;
+    --border-color: #49345f;
+    --text-main: #ffffff;
+    --text-secondary: #bba8d4;
+    --accent: #8957c5;
+    --accent-hover: #a36bd7;
+    --accent-text: #e4ccff;
+}
+
+/* TEMA ESCURO */
+:root[data-theme="escuro"] {
+    --page-bg: #090909;
+    --sidebar-bg: #141414;
+    --surface: #101010;
+    --surface-2: #191919;
+    --surface-3: #202020;
+    --surface-hover: #303030;
+    --border-color: #393939;
+    --text-main: #ffffff;
+    --text-secondary: #aaaaaa;
+    --accent: #555555;
+    --accent-hover: #777777;
+    --accent-text: #eeeeee;
+}
+
+/* TEMA CLARO */
+:root[data-theme="claro"] {
+    --page-bg: #eeeeF5;
+    --sidebar-bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f5f3fa;
+    --surface-3: #e9e5f1;
+    --surface-hover: #ded8e9;
+    --border-color: #d3cadd;
+    --text-main: #292333;
+    --text-secondary: #71677d;
+    --accent: #8051b5;
+    --accent-hover: #693b9e;
+    --accent-text: #542d85;
+}
+
+/* TEMA OCEANO */
+:root[data-theme="oceano"] {
+    --page-bg: #071522;
+    --sidebar-bg: #0d2233;
+    --surface: #0b1d2b;
+    --surface-2: #102b3d;
+    --surface-3: #15364b;
+    --surface-hover: #1c4961;
+    --border-color: #28536c;
+    --text-main: #f0f8ff;
+    --text-secondary: #a9c7d9;
+    --accent: #168ac0;
+    --accent-hover: #30a9df;
+    --accent-text: #b9eaff;
+}
+
+/* TEMA FLORESTA */
+:root[data-theme="floresta"] {
+    --page-bg: #0c1710;
+    --sidebar-bg: #14251a;
+    --surface: #101e15;
+    --surface-2: #1b3021;
+    --surface-3: #243b29;
+    --surface-hover: #315239;
+    --border-color: #3c6346;
+    --text-main: #f1fff3;
+    --text-secondary: #b2cfb6;
+    --accent: #398c50;
+    --accent-hover: #51ae69;
+    --accent-text: #c5ffd0;
+}
+
+/* TEMA ROSA */
+:root[data-theme="rosa"] {
+    --page-bg: #1c0d19;
+    --sidebar-bg: #2b1427;
+    --surface: #211020;
+    --surface-2: #32172e;
+    --surface-3: #40203b;
+    --surface-hover: #593052;
+    --border-color: #744568;
+    --text-main: #fff3fb;
+    --text-secondary: #d5aec9;
+    --accent: #c34f9c;
+    --accent-hover: #e36dbb;
+    --accent-text: #ffd1ed;
+}
+
+/* APLICAÇÃO DAS CORES */
+
+body {
+    background: var(--page-bg);
+    color: var(--text-main);
+    transition: background 0.2s, color 0.2s;
+}
+
+.sidebar {
+    background: var(--sidebar-bg);
+    border-color: var(--border-color);
+}
+
+.sidebar-header h2,
+.container h1,
+.settings-header h2,
+#panel-arquivadas h3,
+#panel-conta h3 {
+    color: var(--accent-text);
+}
+
+.sidebar h3,
+.settings-header p,
+.container > p,
+.settings-hint {
+    color: var(--text-secondary);
+}
+
+.history-item,
+.settings-button,
+.mobile-history-button {
+    background: var(--surface-3);
+    border-color: var(--border-color);
+    color: var(--text-main);
+}
+
+.history-item:hover,
+.settings-button:hover,
+.mobile-history-button:hover {
+    background: var(--surface-hover);
+}
+
+.history-title {
+    color: var(--text-main);
+}
+
+.chat {
+    background: var(--surface);
+    border-color: var(--border-color);
+}
+
+.message {
+    background: var(--surface-3);
+    color: var(--text-main);
+}
+
+.message.user {
+    background: var(--accent);
+    color: white;
+}
+
+.message code {
+    background: var(--page-bg);
+}
+
+.message a {
+    color: var(--accent-hover);
+}
+
+.input-area input {
+    background: var(--surface-2);
+    color: var(--text-main);
+    border-color: var(--border-color);
+}
+
+.input-area input:focus {
+    border-color: var(--accent-hover);
+}
+
+.input-area button,
+.new-chat,
+.primary-btn {
+    background: var(--accent);
+}
+
+.input-area button:hover,
+.new-chat:hover,
+.primary-btn:hover {
+    background: var(--accent-hover);
+}
+
+.settings-box {
+    background: var(--surface-2);
+    border-color: var(--border-color);
+}
+
+.settings-tabs {
+    border-color: var(--border-color);
+}
+
+.settings-tab {
+    color: var(--text-secondary);
+}
+
+.settings-tab:hover {
+    background: var(--surface-3);
+    color: var(--text-main);
+}
+
+.settings-tab.active {
+    background: var(--surface-3);
+    color: var(--accent-text);
+    border-color: var(--accent);
+}
+
+.settings-label,
+.settings-checkbox {
+    color: var(--text-main);
+}
+
+.settings-box input:not([type="checkbox"]),
+.settings-box select,
+.settings-box textarea {
+    background: var(--surface);
+    color: var(--text-main);
+    border-color: var(--border-color);
+}
+
+.settings-box select option {
+    background: var(--surface-2);
+    color: var(--text-main);
+}
+
+.settings-actions {
+    border-color: var(--border-color);
+}
+
+.secondary-btn {
+    background: var(--surface-3);
+}
+
+.secondary-btn:hover {
+    background: var(--surface-hover);
+}
+
+#panel-conta button {
+    background: var(--surface-3);
+    border-color: var(--border-color);
+}
+
+#panel-conta .google-button {
+    background: var(--accent);
+}
+
+.archive-divider {
+    background: var(--border-color);
+}
+
+.account-area {
+    border-color: var(--border-color);
+}
+
+/* ========================================
+   SELEÇÃO VISUAL DOS TEMAS
+======================================== */
+
+.theme-option {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.theme-option[data-theme="roxo"] {
+    background: linear-gradient(135deg, #100b1c 50%, #8957c5 50%);
+}
+
+.theme-option[data-theme="escuro"] {
+    background: linear-gradient(135deg, #090909 50%, #555555 50%);
+}
+
+.theme-option[data-theme="claro"] {
+    background: linear-gradient(135deg, #ffffff 50%, #8051b5 50%);
+}
+
+.theme-option[data-theme="oceano"] {
+    background: linear-gradient(135deg, #071522 50%, #168ac0 50%);
+}
+
+.theme-option[data-theme="floresta"] {
+    background: linear-gradient(135deg, #0c1710 50%, #398c50 50%);
+}
+
+.theme-option[data-theme="rosa"] {
+    background: linear-gradient(135deg, #1c0d19 50%, #c34f9c 50%);
+}
+
+.theme-option:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-hover);
+}
+
+.theme-option.active {
+    border: 3px solid var(--accent-hover);
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* ========================================
+   CONFIGURAÇÕES NO CELULAR
+======================================== */
+
+@media (max-width: 700px) {
+    .settings-modal {
+        padding: 7px;
+        align-items: center;
+    }
+
+    .settings-box {
+        width: 100%;
+        height: 94dvh;
+        max-height: 94dvh;
+        padding: 18px 13px;
+        border-radius: 13px;
+    }
+
+    .settings-header {
+        margin-bottom: 15px;
+        padding-right: 25px;
+    }
+
+    .settings-layout {
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+    }
+
+    .settings-tabs {
+        flex-direction: row;
+        width: 100%;
+        min-width: 0;
+        flex-shrink: 0;
+        gap: 7px;
+        padding: 0 0 10px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .settings-tab {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: max-content;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .settings-content {
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+        padding: 5px 3px 12px 0;
+        overflow-y: auto;
+    }
+
+    .settings-actions {
+        flex-shrink: 0;
+        margin-top: 10px;
+        padding-top: 10px;
+        gap: 8px;
+    }
+
+    .settings-actions button {
+        min-width: 0;
+        padding: 11px 7px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 400px) {
+    .settings-box {
+        padding: 15px 10px;
+    }
+
+    .settings-tab {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .settings-actions {
+        flex-direction: row;
+    }
+}
+
+/* EVITA QUE ELEMENTOS ESTOUREM NO CELULAR */
+
+.settings-content,
+.settings-panel,
+.settings-box {
+    min-width: 0;
+}
+
+.settings-box button {
+    max-width: 100%;
+}
+
+@media (max-width: 700px) {
+    .top-bar {
+        gap: 8px;
+    }
+
+    .container {
+        min-width: 0;
+    }
+
+    .input-area input {
+        font-size: 14px;
+    }
+}
