@@ -101,6 +101,8 @@ let conversas = [];
 let memoriaPudim = [];
 
 let planoAtual = "free";
+let usuarioPlusAtivo = false;
+let usuarioPlusVipAtivo = false;
 
 // ========================================
 // DADOS LOCAIS
@@ -801,8 +803,11 @@ function atualizarConta() {
 // STATUS DO PUDIM+
 // ========================================
 
-function atualizarStatusPudimPlus() {
+async function atualizarStatusPudimPlus() {
     if (!pudimPlusStatus) return;
+
+    usuarioPlusAtivo = false;
+    usuarioPlusVipAtivo = false;
 
     if (!usuarioAtual) {
         planoAtual = "free";
@@ -810,11 +815,63 @@ function atualizarStatusPudimPlus() {
         return;
     }
 
-    // O plano real será consultado pelo servidor.
-    // Até existir essa consulta, não ativamos benefícios pelo navegador.
+    const usuarioId = usuarioAtual.id;
 
-    planoAtual = "free";
-    pudimPlusStatus.textContent = "Plano gratuito";
+    planoAtual = "verificando";
+    pudimPlusStatus.textContent = "Verificando seu plano...";
+
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        const token = data.session?.access_token;
+
+        if (!token) {
+            throw new Error("Sessão não encontrada.");
+        }
+
+        const resposta = await fetch("/account/plan", {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            credentials: "same-origin"
+        });
+
+        const plano = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(plano.error || "Não foi possível consultar o plano.");
+        }
+
+        if (usuarioAtual?.id !== usuarioId) return;
+
+        if (!["free", "pudim_plus", "plus_vip"].includes(plano.plan)) {
+            throw new Error("O servidor retornou um plano inválido.");
+        }
+
+        planoAtual = plano.plan;
+
+        usuarioPlusAtivo = plano.isPlus === true;
+        usuarioPlusVipAtivo = plano.isVip === true;
+
+        if (planoAtual === "plus_vip") {
+            pudimPlusStatus.textContent = "Pudim+ VIP";
+        } else if (planoAtual === "pudim_plus") {
+            pudimPlusStatus.textContent = "Pudim+ ativo";
+        } else {
+            pudimPlusStatus.textContent = "Plano gratuito";
+        }
+
+    } catch (erro) {
+        console.error("Erro ao verificar plano:", erro);
+
+        if (usuarioAtual?.id !== usuarioId) return;
+
+        planoAtual = "indisponivel";
+        pudimPlusStatus.textContent = "Não foi possível verificar seu plano";
+    }
 }
 
 // ========================================
