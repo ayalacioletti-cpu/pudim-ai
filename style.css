@@ -1,466 +1,1000 @@
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pudim IA</title>
-    <link rel="icon" type="image/png" href="assets/logo-pudim.png">
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-    <div class="app">
-
-        <aside class="sidebar" id="sidebar">
-
-            <div class="sidebar-header">
-                <h2>Pudim IA</h2>
-                <button class="close-sidebar" id="closeSidebar">✕</button>
-            </div>
-
-            <button class="new-chat">
-                + Nova conversa
-            </button>
-
-            <h3>Conversas fixadas</h3>
-            <div class="history" id="historyPinned"></div>
-
-            <h3>Histórico</h3>
-            <div class="history" id="historyActive"></div>
-
-            <div class="account-area">
-                <button class="settings-button" id="settingsButton">
-                    <span>⚙️</span>
-                    <span>Configurações</span>
-                </button>
-            </div>
-
-        </aside>
-
-        <main class="main">
-
-            <div class="top-bar">
-                <button class="mobile-history-button" id="mobileHistoryButton">
-                    ☰ Histórico
-                </button>
-
-                <button class="pudim-plus-button" id="openPudimPlus">
-                    ✦ Pudim+
-                </button>
-            </div>
-
-            <div class="container">
-                <h1>Pudim IA</h1>
-                <p>Seu companheiro de conversas e criatividade.</p>
-
-                <div class="chat">
-                    <div class="message">
-                        Eaaaai! Eu sou o Pudim! :3
-                    </div>
-                </div>
-
-                <div class="input-area">
-                    <input type="text" placeholder="Mande uma mensagem...">
-                    <button type="button" id="sendButton">Enviar</button>
-                </div>
-            </div>
-
-        </main>
-
-    </div>
-
-    <!-- JANELA DO PUDIM+ -->
-
-    <div class="pudim-plus-modal" id="pudimPlusModal">
-
-        <div class="pudim-plus-box">
-
-            <button class="close-modal" id="closePudimPlus">✕</button>
-
-            <div class="pudim-plus-header">
-                <span class="pudim-plus-symbol">✦</span>
-                <h2>Pudim+</h2>
-                <p>Mais Pudim. Mais possibilidades.</p>
-            </div>
-
-            <div class="pudim-plus-content">
-
-                <h3>Desbloqueie vantagens exclusivas!</h3>
-
-                <div class="pudim-plus-benefits">
-
-                    <div class="plus-benefit">
-                        <span>🖼️</span>
-                        <div>
-                            <strong>Plano de fundo personalizado</strong>
-                            <p>Use sua própria imagem como fundo do Pudim IA.</p>
-                        </div>
-                    </div>
-
-                    <div class="plus-benefit">
-                        <span>🧠</span>
-                        <div>
-                            <strong>Memória expandida</strong>
-                            <p>Guarde até 200 memórias.</p>
-                        </div>
-                    </div>
-
-                    <div class="plus-benefit">
-                        <span>🚀</span>
-                        <div>
-                            <strong>Acesso antecipado</strong>
-                            <p>Experimente novidades antes de todos.</p>
-                        </div>
-                    </div>
-
-                    <div class="plus-benefit">
-                        <span>💬</span>
-                        <div>
-                            <strong>500 mensagens por conversa</strong>
-                            <p>O dobro do limite do plano gratuito.</p>
-                        </div>
-                    </div>
-
-                </div>
-
-                <button class="subscribe-plus-button" id="subscribePudimPlus">
-                    Assinar Pudim+
-                </button>
-
-                <p class="pudim-plus-footer">
-                    Gerencie sua assinatura em Configurações → Minha conta.
-                </p>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- JANELA DE CONFIGURAÇÕES -->
-
-    <div class="settings-modal" id="settingsModal">
-
-        <div class="settings-box">
-
-            <button class="close-modal" id="closeSettingsModal">✕</button>
-
-            <div class="settings-header">
-                <h2>Configurações</h2>
-                <p>Personalize sua experiência no Pudim IA.</p>
-            </div>
-
-            <div class="settings-layout">
-
-                <!-- BARRA LATERAL DAS CONFIGURAÇÕES -->
-
-                <nav class="settings-tabs">
-
-                    <button class="settings-tab active" data-tab="conta">
-                        <span>👤</span>
-                        <span>Minha conta</span>
-                    </button>
-
-                    <button class="settings-tab" data-tab="personalidade">
-                        <span>🧠</span>
-                        <span>Personalidade</span>
-                    </button>
-
-                    <button class="settings-tab" data-tab="aparencia">
-                        <span>🎨</span>
-                        <span>Aparência</span>
-                    </button>
-
-                    <button class="settings-tab" data-tab="personalizacao">
-                        <span>⚙️</span>
-                        <span>Personalização</span>
-                    </button>
-
-                    <button class="settings-tab" data-tab="arquivadas">
-                        <span>📁</span>
-                        <span>Conversas arquivadas</span>
-                    </button>
-
-                </nav>
-
-                <!-- CONTEÚDO DAS CONFIGURAÇÕES -->
-
-                <div class="settings-content">
-
-                    <!-- MINHA CONTA -->
-
-                    <div class="settings-panel active" id="panel-conta">
-
-                        <h3>Minha conta</h3>
-
-                        <div class="account-profile">
-
-                            <div class="account-avatar" id="accountAvatar">
-                                <span>👤</span>
-                            </div>
-
-                            <div class="account-profile-info">
-                                <strong id="accountName">Visitante</strong>
-                                <p id="accountEmail">Sem conta conectada</p>
-                            </div>
-
-                        </div>
-
-                        <p id="accountDescription">
-                            Entre para sincronizar suas conversas e memórias!
-                        </p>
-
-                        <button id="googleLoginButton" class="google-button">
-                            Entrar com Google
-                        </button>
-
-                        <button id="continueWithoutAccount">
-                            Continuar sem conta
-                        </button>
-
-                        <button id="logoutButton" hidden>
-                            Sair da conta
-                        </button>
-
-                        <div class="account-subscription">
-
-                            <h3>✦ Pudim+</h3>
-
-                            <p id="pudimPlusStatus">
-                                Você ainda não possui uma assinatura Pudim+.
-                            </p>
-
-                            <button id="managePudimPlus">
-                                Gerenciar assinatura
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    <!-- PERSONALIDADE -->
-
-                    <div class="settings-panel" id="panel-personalidade">
-
-                        <h3>Personalidade</h3>
-
-                        <label class="settings-label" for="personalityStyle">
-                            Estilo do Pudim
-                        </label>
-
-                        <select id="personalityStyle">
-                            <option value="padrao">Padrão</option>
-                            <option value="formal">Formal</option>
-                            <option value="divertido">Divertido</option>
-                            <option value="tecnico">Técnico</option>
-                            <option value="calmo">Calmo</option>
-                        </select>
-
-                        <label class="settings-label" for="personalityCustom">
-                            Instruções personalizadas
-                        </label>
-
-                        <textarea
-                            id="personalityCustom"
-                            placeholder="Como você gostaria que o Pudim se comportasse?"
-                            rows="5"
-                            maxlength="1000"
-                        ></textarea>
-
-                        <p class="settings-hint">
-                            Essas instruções ajudam a personalizar as respostas.
-                        </p>
-
-                    </div>
-
-                    <!-- APARÊNCIA -->
-
-                    <div class="settings-panel" id="panel-aparencia">
-
-                        <h3>Aparência</h3>
-
-                        <p class="settings-hint">
-                            Escolha um tema para mudar o visual do Pudim IA.
-                        </p>
-
-                        <div class="appearance-section">
-
-                            <h4>Temas disponíveis</h4>
-
-                            <div class="theme-grid">
-
-                                <button class="theme-option" data-theme="roxo">
-                                    <span class="theme-preview theme-purple"></span>
-                                    <span>Roxo</span>
-                                </button>
-
-                                <button class="theme-option" data-theme="escuro">
-                                    <span class="theme-preview theme-dark"></span>
-                                    <span>Escuro</span>
-                                </button>
-
-                                <button class="theme-option" data-theme="claro">
-                                    <span class="theme-preview theme-light"></span>
-                                    <span>Claro</span>
-                                </button>
-
-                                <button class="theme-option" data-theme="oceano">
-                                    <span class="theme-preview theme-ocean"></span>
-                                    <span>Oceano</span>
-                                </button>
-
-                                <button class="theme-option" data-theme="floresta">
-                                    <span class="theme-preview theme-forest"></span>
-                                    <span>Floresta</span>
-                                </button>
-
-                                <button class="theme-option" data-theme="rosa">
-                                    <span class="theme-preview theme-pink"></span>
-                                    <span>Rosa</span>
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                        <div class="appearance-section">
-
-                            <h4>Plano de fundo</h4>
-
-                            <p class="settings-hint">
-                                Personalize o fundo do aplicativo com uma imagem sua.
-                            </p>
-
-                            <div class="background-plus-info">
-                                <span>✦</span>
-                                <div>
-                                    <strong>Recurso Pudim+</strong>
-                                    <p>
-                                        Disponível para assinantes Pudim+.
-                                        Os temas prontos continuam gratuitos para todos.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <button
-                                class="background-upload-button"
-                                id="backgroundUploadButton"
-                                disabled
-                            >
-                                Escolher imagem
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    <!-- PERSONALIZAÇÃO -->
-
-                    <div class="settings-panel" id="panel-personalizacao">
-
-                        <h3>Personalização</h3>
-
-                        <label class="settings-label" for="userNickname">
-                            Como o Pudim deve chamar você?
-                        </label>
-
-                        <input
-                            type="text"
-                            id="userNickname"
-                            placeholder="Seu apelido"
-                            maxlength="40"
-                        >
-
-                        <label class="settings-label" for="responseLength">
-                            Tamanho das respostas
-                        </label>
-
-                        <select id="responseLength">
-                            <option value="curta">Curtas</option>
-                            <option value="media">Médias</option>
-                            <option value="longa">Longas</option>
-                        </select>
-
-                        <label class="settings-label" for="emojiLevel">
-                            Quantidade de emojis
-                        </label>
-
-                        <select id="emojiLevel">
-                            <option value="pouco">Poucos</option>
-                            <option value="moderado">Moderados</option>
-                            <option value="muito">Muitos</option>
-                        </select>
-
-                        <label class="settings-checkbox">
-                            <input type="checkbox" id="showTimestamps">
-                            Mostrar horários das mensagens
-                        </label>
-
-                    </div>
-
-                    <!-- CONVERSAS ARQUIVADAS -->
-
-                    <div class="settings-panel" id="panel-arquivadas">
-
-                        <h3>Conversas arquivadas</h3>
-
-                        <p class="settings-hint">
-                            Escolha uma conversa do histórico para arquivá-la.
-                        </p>
-
-                        <div
-                            class="history archive-available-list"
-                            id="archiveAvailableList"
-                        ></div>
-
-                        <p class="settings-hint" id="archiveAvailableEmpty" hidden>
-                            Não há conversas disponíveis para arquivar.
-                        </p>
-
-                        <div class="archive-divider"></div>
-
-                        <h3>Já arquivadas</h3>
-
-                        <p class="settings-hint">
-                            Suas conversas guardadas ficam aqui.
-                        </p>
-
-                        <div
-                            class="history archived-list"
-                            id="archiveStoredList"
-                        ></div>
-
-                        <p class="settings-hint" id="archiveStoredEmpty" hidden>
-                            Nenhuma conversa foi arquivada ainda.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- AÇÕES DAS CONFIGURAÇÕES -->
-
-            <div class="settings-actions">
-
-                <button class="secondary-btn" id="resetSettings">
-                    Restaurar padrão
-                </button>
-
-                <button class="primary-btn" id="saveSettings">
-                    Salvar alterações
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-    <script src="script.js"></script>
-
-</body>
-</html>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #100b1c;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* ESTRUTURA PRINCIPAL */
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* BARRA LATERAL PRINCIPAL */
+
+.sidebar {
+    width: 270px;
+    min-width: 270px;
+    background: #1a1229;
+    border-right: 1px solid #302344;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    z-index: 10;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.sidebar-header h2 {
+    font-size: 21px;
+    color: #d9b8ff;
+}
+
+.close-sidebar {
+    display: none;
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 22px;
+}
+
+.new-chat {
+    width: 100%;
+    padding: 12px;
+    background: #7545ad;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    transition: 0.2s;
+}
+
+.new-chat:hover {
+    background: #8957c5;
+    transform: translateY(-1px);
+}
+
+.sidebar h3 {
+    font-size: 14px;
+    color: #bba8d4;
+    margin-bottom: 10px;
+}
+
+/* HISTÓRICO */
+
+.history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.history-section {
+    margin-bottom: 18px;
+}
+
+.history-section h3 {
+    margin-bottom: 10px;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    background: #251a37;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    transition: 0.2s;
+}
+
+.history-item:hover {
+    background: #332447;
+    border-color: #60417f;
+}
+
+.history-item.pinned {
+    border-color: #7954a8;
+}
+
+.history-title {
+    flex: 1;
+    min-width: 0;
+    padding: 5px;
+    background: transparent;
+    color: #eee5fa;
+    border: none;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-title:hover {
+    color: #d7b5ff;
+}
+
+.history-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.history-action {
+    width: 27px;
+    height: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #bba8d4;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.history-action:hover {
+    background: #49345f;
+    color: white;
+}
+
+.pin-badge {
+    color: #d8b5ff;
+    font-size: 12px;
+}
+
+.history-empty {
+    color: #897b9c;
+    font-size: 12px;
+    padding: 8px;
+}
+
+/* ÁREA DA CONTA */
+
+.account-area {
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid #302344;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.settings-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #251a37;
+    color: white;
+    border: 1px solid #382849;
+    border-radius: 9px;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.settings-button:hover {
+    background: #38264f;
+}
+
+/* ÁREA PRINCIPAL */
+
+.main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    min-width: 0;
+}
+
+.container {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.container h1 {
+    font-size: 34px;
+    margin-bottom: 8px;
+    color: #e4ccff;
+    text-align: center;
+}
+
+.container > p {
+    color: #a99ab9;
+    width: 100%;
+    margin: 0 auto 25px;
+    text-align: center;
+    display: block;
+}
+
+/* CHAT */
+
+.chat {
+    height: 60vh;
+    min-height: 250px;
+    overflow-y: auto;
+    padding: 18px;
+    background: #191225;
+    border: 1px solid #302344;
+    border-radius: 14px;
+    margin-bottom: 15px;
+}
+
+.message {
+    width: fit-content;
+    max-width: 85%;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    background: #30213f;
+    border-radius: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.message.user {
+    margin-left: auto;
+    background: #68419a;
+}
+
+.message pre {
+    white-space: pre-wrap;
+    overflow-x: auto;
+}
+
+.message code {
+    background: #120d1b;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+.message a {
+    color: #d9b8ff;
+}
+
+.message-time {
+    display: block;
+    margin-top: 5px;
+    color: #b6a5ca;
+    font-size: 11px;
+}
+
+/* CAMPO DE MENSAGEM */
+
+.input-area {
+    display: flex;
+    gap: 10px;
+}
+
+.input-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    background: #21172f;
+    color: white;
+    border: 1px solid #49345f;
+    border-radius: 10px;
+    outline: none;
+}
+
+.input-area input:focus {
+    border-color: #a36bd7;
+}
+
+.input-area button {
+    padding: 14px 22px;
+    background: #7545ad;
+    color: white;
+    border: none;
+    border-radius: 10px;
+}
+
+.input-area button:hover {
+    background: #8957c5;
+}
+
+.input-area button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* MODAL DE CONFIGURAÇÕES */
+
+.settings-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 100;
+}
+
+.settings-modal.open {
+    display: flex;
+}
+
+.settings-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 900px;
+    height: min(650px, 90vh);
+    padding: 28px;
+    overflow: hidden;
+    background: #21172f;
+    border: 1px solid #49345f;
+    border-radius: 15px;
+}
+
+.settings-header {
+    flex-shrink: 0;
+    margin-bottom: 22px;
+}
+
+.settings-header h2 {
+    color: #e4ccff;
+    margin-bottom: 6px;
+}
+
+.settings-header p {
+    color: #a99ab9;
+    font-size: 13px;
+}
+
+.close-modal {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 20px;
+    z-index: 2;
+}
+
+/* ESTRUTURA DAS CONFIGURAÇÕES */
+
+.settings-layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 22px;
+}
+
+/* BARRA LATERAL DAS ABAS */
+
+.settings-tabs {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 225px;
+    gap: 7px;
+    padding-right: 15px;
+    border-right: 1px solid #49345f;
+    overflow-y: auto;
+}
+
+.settings-tab {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 13px 12px;
+    background: transparent;
+    color: #bba8d4;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.settings-tab:hover {
+    background: #30213f;
+    color: white;
+}
+
+.settings-tab.active {
+    background: #38264f;
+    color: #e4ccff;
+    border-color: #60417f;
+}
+
+/* CONTEÚDO DAS CONFIGURAÇÕES */
+
+.settings-content {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 5px 10px 10px 0;
+}
+
+.settings-panel {
+    display: none;
+}
+
+.settings-panel.active {
+    display: block;
+}
+
+/* CAMPOS DAS CONFIGURAÇÕES */
+
+.settings-label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #e1d3ef;
+    font-size: 14px;
+}
+
+.settings-hint {
+    display: block;
+    margin-top: 6px;
+    color: #a99ab9;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.settings-box input:not([type="checkbox"]),
+.settings-box select,
+.settings-box textarea {
+    width: 100%;
+    padding: 12px;
+    background: #160f21;
+    color: white;
+    border: 1px solid #49345f;
+    border-radius: 9px;
+    outline: none;
+}
+
+.settings-box input:focus,
+.settings-box select:focus,
+.settings-box textarea:focus {
+    border-color: #a36bd7;
+}
+
+.settings-box textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.settings-box select option {
+    background: #21172f;
+    color: white;
+}
+
+.settings-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    color: #e1d3ef;
+    font-size: 14px;
+}
+
+.settings-checkbox input {
+    accent-color: #8957c5;
+    width: 17px;
+    height: 17px;
+}
+
+/* CONVERSAS ARQUIVADAS */
+
+.archive-available-list,
+.archived-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 230px;
+    overflow-y: auto;
+    margin-top: 12px;
+}
+
+.archive-divider {
+    height: 1px;
+    background: #49345f;
+    margin: 25px 0;
+}
+
+#panel-arquivadas h3,
+#panel-conta h3 {
+    color: #e4ccff;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+#panel-arquivadas .history-item {
+    width: 100%;
+}
+
+#panel-arquivadas .history-action {
+    min-width: 27px;
+}
+
+#panel-arquivadas .settings-hint[hidden] {
+    display: none;
+}
+
+/* MINHA CONTA */
+
+#panel-conta p {
+    color: #bba8d4;
+    line-height: 1.5;
+    margin: 12px 0 18px;
+}
+
+#panel-conta button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: #352346;
+    color: white;
+    border: 1px solid #49345f;
+    border-radius: 9px;
+    transition: 0.2s;
+}
+
+#panel-conta button:hover {
+    background: #49305f;
+}
+
+#panel-conta .google-button {
+    background: #7545ad;
+}
+
+#panel-conta .google-button:hover {
+    background: #8957c5;
+}
+
+/* AÇÕES DAS CONFIGURAÇÕES */
+
+.settings-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #49345f;
+}
+
+.settings-actions button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 9px;
+    border: none;
+    color: white;
+}
+
+.primary-btn {
+    background: #7545ad;
+}
+
+.primary-btn:hover {
+    background: #8957c5;
+}
+
+.secondary-btn {
+    background: #382849;
+}
+
+.secondary-btn:hover {
+    background: #49345f;
+}
+
+/* MENU MOBILE */
+
+.mobile-history-button {
+    display: none;
+    padding: 10px 14px;
+    margin-bottom: 15px;
+    background: #251a37;
+    color: white;
+    border: 1px solid #49345f;
+    border-radius: 9px;
+}
+
+/* BARRAS DE ROLAGEM */
+
+.history::-webkit-scrollbar,
+.chat::-webkit-scrollbar,
+.settings-box::-webkit-scrollbar,
+.settings-tabs::-webkit-scrollbar,
+.settings-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.history::-webkit-scrollbar-thumb,
+.chat::-webkit-scrollbar-thumb,
+.settings-box::-webkit-scrollbar-thumb,
+.settings-tabs::-webkit-scrollbar-thumb,
+.settings-content::-webkit-scrollbar-thumb {
+    background: #49345f;
+    border-radius: 10px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 700px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: -290px;
+        transition: left 0.25s ease;
+        height: 100vh;
+        overflow-y: auto;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .close-sidebar {
+        display: block;
+    }
+
+    .main {
+        width: 100%;
+        padding: 15px;
+        display: block;
+    }
+
+    .mobile-history-button {
+        display: block;
+    }
+
+    .container {
+        margin: 0 auto;
+    }
+
+    .container h1 {
+        font-size: 28px;
+    }
+
+    .chat {
+        height: 62vh;
+    }
+
+    .input-area {
+        gap: 7px;
+    }
+
+    .input-area button {
+        padding: 12px 15px;
+    }
+
+    .settings-box {
+        padding: 22px 16px;
+        height: 94vh;
+        max-height: 94vh;
+    }
+
+    .settings-layout {
+        gap: 10px;
+    }
+
+    .settings-tabs {
+        width: 125px;
+        padding-right: 8px;
+        gap: 5px;
+    }
+
+    .settings-tab {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        padding: 10px 7px;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .settings-content {
+        padding-right: 2px;
+    }
+
+    .settings-actions {
+        gap: 7px;
+    }
+
+    .settings-actions button {
+        padding: 10px 6px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 400px) {
+    .settings-tabs {
+        width: 105px;
+    }
+
+    .settings-tab {
+        font-size: 10px;
+    }
+
+    .settings-actions {
+        flex-direction: column;
+    }
+}
+
+/* ========================================
+   PUDIM+
+======================================== */
+
+/* BARRA SUPERIOR */
+
+.top-bar {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    left: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.top-bar > * {
+    pointer-events: auto;
+}
+
+.pudim-plus-button {
+    padding: 11px 18px;
+    background: linear-gradient(135deg, #7545ad, #a36bd7);
+    color: white;
+    border: 1px solid #bd91ed;
+    border-radius: 10px;
+    font-weight: bold;
+    box-shadow: 0 4px 18px rgba(117, 69, 173, 0.25);
+    transition: 0.2s;
+}
+
+.pudim-plus-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(163, 107, 215, 0.4);
+}
+
+/* JANELA DO PUDIM+ */
+
+.pudim-plus-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    z-index: 200;
+}
+
+.pudim-plus-modal.open {
+    display: flex;
+}
+
+.pudim-plus-box {
+    position: relative;
+    width: 100%;
+    max-width: 490px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(160deg, #29183e, #1b1229 75%);
+    border: 1px solid #8655bd;
+    border-radius: 20px;
+    box-shadow: 0 15px 60px rgba(0, 0, 0, 0.5);
+    animation: pudimPlusAppear 0.25s ease;
+}
+
+@keyframes pudimPlusAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* CABEÇALHO */
+
+.pudim-plus-header {
+    padding: 35px 25px 25px;
+    text-align: center;
+    background: linear-gradient(135deg, #7545ad, #4b286e);
+    border-bottom: 1px solid #a36bd7;
+}
+
+.pudim-plus-symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 10px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    font-size: 28px;
+}
+
+.pudim-plus-header h2 {
+    font-size: 30px;
+    color: white;
+    margin-bottom: 8px;
+}
+
+.pudim-plus-header p {
+    color: #ead9ff;
+    font-size: 14px;
+}
+
+/* CONTEÚDO */
+
+.pudim-plus-content {
+    padding: 25px;
+}
+
+.pudim-plus-content h3 {
+    color: #e4ccff;
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+/* BENEFÍCIOS */
+
+.pudim-plus-benefits {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.plus-benefit {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px;
+    background: #251a37;
+    border: 1px solid #49345f;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.plus-benefit:hover {
+    background: #332447;
+    border-color: #8655bd;
+    transform: translateX(3px);
+}
+
+.plus-benefit > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    background: #49305f;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.plus-benefit strong {
+    display: block;
+    color: #ead9ff;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.plus-benefit p {
+    color: #a99ab9;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* BOTÃO DE ASSINATURA */
+
+.subscribe-plus-button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 22px;
+    background: linear-gradient(135deg, #8957c5, #a36bd7);
+    color: white;
+    border: 1px solid #c69bea;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.subscribe-plus-button:hover {
+    filter: brightness(1.15);
+    transform: translateY(-2px);
+}
+
+.pudim-plus-footer {
+    margin-top: 13px;
+    color: #9383a8;
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* ASSINATURA EM MINHA CONTA */
+
+.account-subscription {
+    margin-top: 25px;
+    padding: 17px;
+    background: #251a37;
+    border: 1px solid #49345f;
+    border-radius: 12px;
+}
+
+.account-subscription h3 {
+    color: #d9b8ff;
+}
+
+.account-subscription p {
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+/* MOBILE DO PUDIM+ */
+
+@media (max-width: 700px) {
+    .top-bar {
+        position: relative;
+        top: auto;
+        right: auto;
+        left: auto;
+        margin-bottom: 20px;
+    }
+
+    .top-bar .mobile-history-button {
+        margin-bottom: 0;
+    }
+
+    .pudim-plus-button {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+
+    .pudim-plus-box {
+        max-height: 94vh;
+    }
+
+    .pudim-plus-content {
+        padding: 20px;
+    }
+}
