@@ -1,4 +1,3 @@
-
 const supabaseClient = window.supabase.createClient(
     "https://cduevrybfaeinjujyazd.supabase.co",
     "sb_publishable_DYoR2ZIu-KRQ7B363PIkpQ_-oHzeeU7"
@@ -103,6 +102,7 @@ let memoriaPudim = [];
 let planoAtual = "free";
 let usuarioPlusAtivo = false;
 let usuarioPlusVipAtivo = false;
+let limiteMemoria = 100;
 
 // ========================================
 // DADOS LOCAIS
@@ -171,18 +171,6 @@ function adicionarNaFila(tarefa) {
 // ========================================
 // CONVERSAS
 // ========================================
-
-function salvarConversas() {
-    if (!usuarioAtual) {
-        salvarDadosLocais();
-        return;
-    }
-
-    if (!sincronizacaoPronta) return;
-
-    salvarDadosLocais();
-    sincronizarConversas();
-}
 
 function sincronizarConversas() {
     if (!usuarioAtual || !sincronizacaoPronta) return;
@@ -522,8 +510,12 @@ async function guardarMemoria(memoria) {
 
     if (jaExiste) return false;
 
-    if (memoriaPudim.length >= 50) {
-        alert("Minha memória está cheia! :P");
+    if (memoriaPudim.length >= limiteMemoria) {
+        alert(
+            `Minha memória está cheia! :P\n\n` +
+            `Seu limite atual é de ${limiteMemoria} memórias.`
+        );
+
         return false;
     }
 
@@ -769,56 +761,31 @@ function atualizarPerfil() {
 }
 
 // ========================================
-// ATUALIZAR CONTA
-// ========================================
-
-function atualizarConta() {
-    atualizarPerfil();
-
-    if (usuarioAtual) {
-        if (accountDescription) {
-            accountDescription.textContent =
-                `Você está conectado como ${usuarioAtual.email || "usuário Google"}.`;
-        }
-
-        if (googleLoginButton) googleLoginButton.hidden = true;
-        if (continueWithoutAccount) continueWithoutAccount.hidden = true;
-        if (logoutButton) logoutButton.hidden = false;
-
-    } else {
-        if (accountDescription) {
-            accountDescription.textContent =
-                "Entre para sincronizar suas conversas e memórias!";
-        }
-
-        if (googleLoginButton) googleLoginButton.hidden = false;
-        if (continueWithoutAccount) continueWithoutAccount.hidden = false;
-        if (logoutButton) logoutButton.hidden = true;
-    }
-
-    atualizarStatusPudimPlus();
-}
-
-// ========================================
-// STATUS DO PUDIM+
+// VERIFICAR STATUS DO PUDIM+
 // ========================================
 
 async function atualizarStatusPudimPlus() {
-    if (!pudimPlusStatus) return;
-
     usuarioPlusAtivo = false;
     usuarioPlusVipAtivo = false;
+    limiteMemoria = 100;
 
     if (!usuarioAtual) {
         planoAtual = "free";
-        pudimPlusStatus.textContent = "Plano gratuito";
+
+        if (pudimPlusStatus) {
+            pudimPlusStatus.textContent = "Plano gratuito";
+        }
+
         return;
     }
 
     const usuarioId = usuarioAtual.id;
 
     planoAtual = "verificando";
-    pudimPlusStatus.textContent = "Verificando seu plano...";
+
+    if (pudimPlusStatus) {
+        pudimPlusStatus.textContent = "Verificando seu plano...";
+    }
 
     try {
         const { data, error } = await supabaseClient.auth.getSession();
@@ -842,7 +809,9 @@ async function atualizarStatusPudimPlus() {
         const plano = await resposta.json();
 
         if (!resposta.ok) {
-            throw new Error(plano.error || "Não foi possível consultar o plano.");
+            throw new Error(
+                plano.error || "Não foi possível consultar o plano."
+            );
         }
 
         if (usuarioAtual?.id !== usuarioId) return;
@@ -856,12 +825,18 @@ async function atualizarStatusPudimPlus() {
         usuarioPlusAtivo = plano.isPlus === true;
         usuarioPlusVipAtivo = plano.isVip === true;
 
-        if (planoAtual === "plus_vip") {
-            pudimPlusStatus.textContent = "Pudim+ VIP";
-        } else if (planoAtual === "pudim_plus") {
-            pudimPlusStatus.textContent = "Pudim+ ativo";
-        } else {
-            pudimPlusStatus.textContent = "Plano gratuito";
+        limiteMemoria = Number.isInteger(plano.memoryLimit)
+            ? plano.memoryLimit
+            : (usuarioPlusAtivo ? 200 : 100);
+
+        if (pudimPlusStatus) {
+            if (planoAtual === "plus_vip") {
+                pudimPlusStatus.textContent = "Pudim+ VIP";
+            } else if (planoAtual === "pudim_plus") {
+                pudimPlusStatus.textContent = "Pudim+ ativo";
+            } else {
+                pudimPlusStatus.textContent = "Plano gratuito";
+            }
         }
 
     } catch (erro) {
@@ -870,8 +845,22 @@ async function atualizarStatusPudimPlus() {
         if (usuarioAtual?.id !== usuarioId) return;
 
         planoAtual = "indisponivel";
-        pudimPlusStatus.textContent = "Não foi possível verificar seu plano";
+        limiteMemoria = 100;
+
+        if (pudimPlusStatus) {
+            pudimPlusStatus.textContent =
+                "Não foi possível verificar seu plano";
+        }
     }
+}
+
+// ========================================
+// ATUALIZAR CONTA
+// ========================================
+
+async function atualizarConta() {
+    atualizarPerfil();
+    await atualizarStatusPudimPlus();
 }
 
 // ========================================
@@ -897,9 +886,9 @@ async function processarSessao(session) {
     conversas = [];
     memoriaPudim = [];
 
-    atualizarConta();
     atualizarHistorico();
 
+    await atualizarConta();
     await carregarConfiguracoes();
 
     if (usuarioAtual) {
@@ -994,15 +983,17 @@ if (closeSidebar && sidebar) {
 }
 
 // ========================================
-// REMOVER CONVERSAS VAZIAS
+// SALVAR CONVERSAS
 // ========================================
 
-function limparConversasVazias() {
-    conversas = conversas.filter(
-        conversa => conversa.mensagens.length > 0
-    );
+function salvarConversas() {
+    if (!sincronizacaoPronta && usuarioAtual) return;
 
-    salvarConversas();
+    salvarDadosLocais();
+
+    if (usuarioAtual) {
+        sincronizarConversas();
+    }
 }
 
 // ========================================
@@ -1286,6 +1277,19 @@ function abrirConversa(id) {
         adicionarMensagem(mensagem.texto, mensagem.tipo);
     });
 
+    atualizarHistorico();
+}
+
+// ========================================
+// REMOVER CONVERSAS VAZIAS
+// ========================================
+
+function limparConversasVazias() {
+    conversas = conversas.filter(conversa =>
+        conversa.mensagens && conversa.mensagens.length > 0
+    );
+
+    salvarConversas();
     atualizarHistorico();
 }
 
@@ -1626,8 +1630,6 @@ chat.innerHTML = `
         Verificando sua conta... :3
     </div>
 `;
-
-atualizarConta();
 
 async function inicializarPudim() {
     try {
