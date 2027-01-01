@@ -40,9 +40,15 @@
 
         <main class="main">
 
-            <button class="mobile-history-button" id="mobileHistoryButton">
-                ☰ Histórico
-            </button>
+            <div class="top-bar">
+                <button class="mobile-history-button" id="mobileHistoryButton">
+                    ☰ Histórico
+                </button>
+
+                <button class="pudim-plus-button" id="openPudimPlus">
+                    ✦ Pudim+
+                </button>
+            </div>
 
             <div class="container">
                 <h1>Pudim IA</h1>
@@ -64,169 +70,374 @@
 
     </div>
 
+    <!-- JANELA DO PUDIM+ -->
+
+    <div class="pudim-plus-modal" id="pudimPlusModal">
+
+        <div class="pudim-plus-box">
+
+            <button class="close-modal" id="closePudimPlus">✕</button>
+
+            <div class="pudim-plus-header">
+                <span class="pudim-plus-symbol">✦</span>
+                <h2>Pudim+</h2>
+                <p>Mais Pudim. Mais possibilidades.</p>
+            </div>
+
+            <div class="pudim-plus-content">
+
+                <h3>Desbloqueie vantagens exclusivas!</h3>
+
+                <div class="pudim-plus-benefits">
+
+                    <div class="plus-benefit">
+                        <span>🖼️</span>
+                        <div>
+                            <strong>Plano de fundo personalizado</strong>
+                            <p>Use sua própria imagem como fundo do Pudim IA.</p>
+                        </div>
+                    </div>
+
+                    <div class="plus-benefit">
+                        <span>🧠</span>
+                        <div>
+                            <strong>Memória expandida</strong>
+                            <p>Guarde até 200 memórias.</p>
+                        </div>
+                    </div>
+
+                    <div class="plus-benefit">
+                        <span>🚀</span>
+                        <div>
+                            <strong>Acesso antecipado</strong>
+                            <p>Experimente novidades antes de todos.</p>
+                        </div>
+                    </div>
+
+                    <div class="plus-benefit">
+                        <span>💬</span>
+                        <div>
+                            <strong>500 mensagens por conversa</strong>
+                            <p>O dobro do limite do plano gratuito.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="subscribe-plus-button" id="subscribePudimPlus">
+                    Assinar Pudim+
+                </button>
+
+                <p class="pudim-plus-footer">
+                    Gerencie sua assinatura em Configurações → Minha conta.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
     <!-- JANELA DE CONFIGURAÇÕES -->
 
     <div class="settings-modal" id="settingsModal">
+
         <div class="settings-box">
 
             <button class="close-modal" id="closeSettingsModal">✕</button>
 
-            <h2>Configurações</h2>
-
-            <div class="settings-tabs">
-
-                <button class="settings-tab active" data-tab="personalidade">
-                    Personalidade
-                </button>
-
-                <button class="settings-tab" data-tab="personalizacao">
-                    Personalização
-                </button>
-
-                <button class="settings-tab" data-tab="arquivadas">
-                    Conversas arquivadas
-                </button>
-
-                <button class="settings-tab" data-tab="conta">
-                    Minha conta
-                </button>
-
+            <div class="settings-header">
+                <h2>Configurações</h2>
+                <p>Personalize sua experiência no Pudim IA.</p>
             </div>
 
-            <!-- PERSONALIDADE -->
+            <div class="settings-layout">
 
-            <div class="settings-panel active" id="panel-personalidade">
+                <!-- BARRA LATERAL DAS CONFIGURAÇÕES -->
 
-                <label class="settings-label" for="personalityStyle">
-                    Estilo do Pudim
-                </label>
+                <nav class="settings-tabs">
 
-                <select id="personalityStyle">
-                    <option value="padrao">Padrão</option>
-                    <option value="formal">Formal</option>
-                    <option value="divertido">Divertido</option>
-                    <option value="tecnico">Técnico</option>
-                    <option value="calmo">Calmo</option>
-                </select>
+                    <button class="settings-tab active" data-tab="conta">
+                        <span>👤</span>
+                        <span>Minha conta</span>
+                    </button>
 
-                <label class="settings-label" for="personalityCustom">
-                    Instruções personalizadas
-                </label>
+                    <button class="settings-tab" data-tab="personalidade">
+                        <span>🧠</span>
+                        <span>Personalidade</span>
+                    </button>
 
-                <textarea
-                    id="personalityCustom"
-                    placeholder="Como você gostaria que o Pudim se comportasse?"
-                    rows="5"
-                    maxlength="1000"
-                ></textarea>
+                    <button class="settings-tab" data-tab="aparencia">
+                        <span>🎨</span>
+                        <span>Aparência</span>
+                    </button>
 
-                <p class="settings-hint">
-                    Essas instruções ajudam a personalizar as respostas.
-                </p>
+                    <button class="settings-tab" data-tab="personalizacao">
+                        <span>⚙️</span>
+                        <span>Personalização</span>
+                    </button>
 
-            </div>
+                    <button class="settings-tab" data-tab="arquivadas">
+                        <span>📁</span>
+                        <span>Conversas arquivadas</span>
+                    </button>
 
-            <!-- PERSONALIZAÇÃO -->
+                </nav>
 
-            <div class="settings-panel" id="panel-personalizacao">
+                <!-- CONTEÚDO DAS CONFIGURAÇÕES -->
 
-                <label class="settings-label" for="userNickname">
-                    Como o Pudim deve chamar você?
-                </label>
+                <div class="settings-content">
 
-                <input
-                    type="text"
-                    id="userNickname"
-                    placeholder="Seu apelido"
-                    maxlength="40"
-                >
+                    <!-- MINHA CONTA -->
 
-                <label class="settings-label" for="responseLength">
-                    Tamanho das respostas
-                </label>
+                    <div class="settings-panel active" id="panel-conta">
 
-                <select id="responseLength">
-                    <option value="curta">Curtas</option>
-                    <option value="media">Médias</option>
-                    <option value="longa">Longas</option>
-                </select>
+                        <h3>Minha conta</h3>
 
-                <label class="settings-label" for="emojiLevel">
-                    Quantidade de emojis
-                </label>
+                        <div class="account-profile">
 
-                <select id="emojiLevel">
-                    <option value="pouco">Poucos</option>
-                    <option value="moderado">Moderados</option>
-                    <option value="muito">Muitos</option>
-                </select>
+                            <div class="account-avatar" id="accountAvatar">
+                                <span>👤</span>
+                            </div>
 
-                <label class="settings-checkbox">
-                    <input type="checkbox" id="showTimestamps">
-                    Mostrar horários das mensagens
-                </label>
+                            <div class="account-profile-info">
+                                <strong id="accountName">Visitante</strong>
+                                <p id="accountEmail">Sem conta conectada</p>
+                            </div>
 
-            </div>
+                        </div>
 
-            <!-- CONVERSAS ARQUIVADAS -->
+                        <p id="accountDescription">
+                            Entre para sincronizar suas conversas e memórias!
+                        </p>
 
-            <div class="settings-panel" id="panel-arquivadas">
+                        <button id="googleLoginButton" class="google-button">
+                            Entrar com Google
+                        </button>
 
-                <h3>Arquivar conversas</h3>
+                        <button id="continueWithoutAccount">
+                            Continuar sem conta
+                        </button>
 
-                <p class="settings-hint">
-                    Escolha uma conversa do histórico para arquivá-la.
-                </p>
+                        <button id="logoutButton" hidden>
+                            Sair da conta
+                        </button>
 
-                <div
-                    class="history archive-available-list"
-                    id="archiveAvailableList"
-                ></div>
+                        <div class="account-subscription">
 
-                <p class="settings-hint" id="archiveAvailableEmpty" hidden>
-                    Não há conversas disponíveis para arquivar.
-                </p>
+                            <h3>✦ Pudim+</h3>
 
-                <div class="archive-divider"></div>
+                            <p id="pudimPlusStatus">
+                                Você ainda não possui uma assinatura Pudim+.
+                            </p>
 
-                <h3>Já arquivadas</h3>
+                            <button id="managePudimPlus">
+                                Gerenciar assinatura
+                            </button>
 
-                <p class="settings-hint">
-                    Suas conversas guardadas ficam aqui.
-                </p>
+                        </div>
 
-                <div
-                    class="history archived-list"
-                    id="archiveStoredList"
-                ></div>
+                    </div>
 
-                <p class="settings-hint" id="archiveStoredEmpty" hidden>
-                    Nenhuma conversa foi arquivada ainda.
-                </p>
+                    <!-- PERSONALIDADE -->
 
-            </div>
+                    <div class="settings-panel" id="panel-personalidade">
 
-            <!-- MINHA CONTA -->
+                        <h3>Personalidade</h3>
 
-            <div class="settings-panel" id="panel-conta">
+                        <label class="settings-label" for="personalityStyle">
+                            Estilo do Pudim
+                        </label>
 
-                <h3>Minha conta</h3>
+                        <select id="personalityStyle">
+                            <option value="padrao">Padrão</option>
+                            <option value="formal">Formal</option>
+                            <option value="divertido">Divertido</option>
+                            <option value="tecnico">Técnico</option>
+                            <option value="calmo">Calmo</option>
+                        </select>
 
-                <p id="accountDescription">
-                    Entre para sincronizar suas conversas e memórias!
-                </p>
+                        <label class="settings-label" for="personalityCustom">
+                            Instruções personalizadas
+                        </label>
 
-                <button id="googleLoginButton" class="google-button">
-                    Entrar com Google
-                </button>
+                        <textarea
+                            id="personalityCustom"
+                            placeholder="Como você gostaria que o Pudim se comportasse?"
+                            rows="5"
+                            maxlength="1000"
+                        ></textarea>
 
-                <button id="continueWithoutAccount">
-                    Continuar sem conta
-                </button>
+                        <p class="settings-hint">
+                            Essas instruções ajudam a personalizar as respostas.
+                        </p>
 
-                <button id="logoutButton" hidden>
-                    Sair da conta
-                </button>
+                    </div>
+
+                    <!-- APARÊNCIA -->
+
+                    <div class="settings-panel" id="panel-aparencia">
+
+                        <h3>Aparência</h3>
+
+                        <p class="settings-hint">
+                            Escolha um tema para mudar o visual do Pudim IA.
+                        </p>
+
+                        <div class="appearance-section">
+
+                            <h4>Temas disponíveis</h4>
+
+                            <div class="theme-grid">
+
+                                <button class="theme-option" data-theme="roxo">
+                                    <span class="theme-preview theme-purple"></span>
+                                    <span>Roxo</span>
+                                </button>
+
+                                <button class="theme-option" data-theme="escuro">
+                                    <span class="theme-preview theme-dark"></span>
+                                    <span>Escuro</span>
+                                </button>
+
+                                <button class="theme-option" data-theme="claro">
+                                    <span class="theme-preview theme-light"></span>
+                                    <span>Claro</span>
+                                </button>
+
+                                <button class="theme-option" data-theme="oceano">
+                                    <span class="theme-preview theme-ocean"></span>
+                                    <span>Oceano</span>
+                                </button>
+
+                                <button class="theme-option" data-theme="floresta">
+                                    <span class="theme-preview theme-forest"></span>
+                                    <span>Floresta</span>
+                                </button>
+
+                                <button class="theme-option" data-theme="rosa">
+                                    <span class="theme-preview theme-pink"></span>
+                                    <span>Rosa</span>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="appearance-section">
+
+                            <h4>Plano de fundo</h4>
+
+                            <p class="settings-hint">
+                                Personalize o fundo do aplicativo com uma imagem sua.
+                            </p>
+
+                            <div class="background-plus-info">
+                                <span>✦</span>
+                                <div>
+                                    <strong>Recurso Pudim+</strong>
+                                    <p>
+                                        Disponível para assinantes Pudim+.
+                                        Os temas prontos continuam gratuitos para todos.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <button
+                                class="background-upload-button"
+                                id="backgroundUploadButton"
+                                disabled
+                            >
+                                Escolher imagem
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PERSONALIZAÇÃO -->
+
+                    <div class="settings-panel" id="panel-personalizacao">
+
+                        <h3>Personalização</h3>
+
+                        <label class="settings-label" for="userNickname">
+                            Como o Pudim deve chamar você?
+                        </label>
+
+                        <input
+                            type="text"
+                            id="userNickname"
+                            placeholder="Seu apelido"
+                            maxlength="40"
+                        >
+
+                        <label class="settings-label" for="responseLength">
+                            Tamanho das respostas
+                        </label>
+
+                        <select id="responseLength">
+                            <option value="curta">Curtas</option>
+                            <option value="media">Médias</option>
+                            <option value="longa">Longas</option>
+                        </select>
+
+                        <label class="settings-label" for="emojiLevel">
+                            Quantidade de emojis
+                        </label>
+
+                        <select id="emojiLevel">
+                            <option value="pouco">Poucos</option>
+                            <option value="moderado">Moderados</option>
+                            <option value="muito">Muitos</option>
+                        </select>
+
+                        <label class="settings-checkbox">
+                            <input type="checkbox" id="showTimestamps">
+                            Mostrar horários das mensagens
+                        </label>
+
+                    </div>
+
+                    <!-- CONVERSAS ARQUIVADAS -->
+
+                    <div class="settings-panel" id="panel-arquivadas">
+
+                        <h3>Conversas arquivadas</h3>
+
+                        <p class="settings-hint">
+                            Escolha uma conversa do histórico para arquivá-la.
+                        </p>
+
+                        <div
+                            class="history archive-available-list"
+                            id="archiveAvailableList"
+                        ></div>
+
+                        <p class="settings-hint" id="archiveAvailableEmpty" hidden>
+                            Não há conversas disponíveis para arquivar.
+                        </p>
+
+                        <div class="archive-divider"></div>
+
+                        <h3>Já arquivadas</h3>
+
+                        <p class="settings-hint">
+                            Suas conversas guardadas ficam aqui.
+                        </p>
+
+                        <div
+                            class="history archived-list"
+                            id="archiveStoredList"
+                        ></div>
+
+                        <p class="settings-hint" id="archiveStoredEmpty" hidden>
+                            Nenhuma conversa foi arquivada ainda.
+                        </p>
+
+                    </div>
+
+                </div>
 
             </div>
 
@@ -245,6 +456,7 @@
             </div>
 
         </div>
+
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
