@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171225">
     <title>Pudim IA</title>
     <link rel="icon" type="image/png" href="assets/logo-pudim.png">
     <link rel="stylesheet" href="style.css">
@@ -16,10 +17,10 @@
 
             <div class="sidebar-header">
                 <h2>Pudim IA</h2>
-                <button class="close-sidebar" id="closeSidebar">✕</button>
+                <button class="close-sidebar" id="closeSidebar" aria-label="Fechar histórico">✕</button>
             </div>
 
-            <button class="new-chat">
+            <button class="new-chat" type="button">
                 + Nova conversa
             </button>
 
@@ -30,7 +31,7 @@
             <div class="history" id="historyActive"></div>
 
             <div class="account-area">
-                <button class="settings-button" id="settingsButton">
+                <button class="settings-button" id="settingsButton" type="button">
                     <span>⚙️</span>
                     <span>Configurações</span>
                 </button>
@@ -41,11 +42,11 @@
         <main class="main">
 
             <div class="top-bar">
-                <button class="mobile-history-button" id="mobileHistoryButton">
+                <button class="mobile-history-button" id="mobileHistoryButton" type="button">
                     ☰ Histórico
                 </button>
 
-                <button class="pudim-plus-button" id="openPudimPlus">
+                <button class="pudim-plus-button" id="openPudimPlus" type="button">
                     ✦ Pudim+
                 </button>
             </div>
@@ -61,7 +62,7 @@
                 </div>
 
                 <div class="input-area">
-                    <input type="text" placeholder="Mande uma mensagem...">
+                    <input type="text" placeholder="Mande uma mensagem..." aria-label="Mensagem">
                     <button type="button" id="sendButton">Enviar</button>
                 </div>
             </div>
@@ -76,7 +77,7 @@
 
         <div class="pudim-plus-box">
 
-            <button class="close-modal" id="closePudimPlus">✕</button>
+            <button class="close-modal" id="closePudimPlus" type="button" aria-label="Fechar">✕</button>
 
             <div class="pudim-plus-header">
                 <span class="pudim-plus-symbol">✦</span>
@@ -124,7 +125,7 @@
 
                 </div>
 
-                <button class="subscribe-plus-button" id="subscribePudimPlus">
+                <button class="subscribe-plus-button" id="subscribePudimPlus" type="button">
                     Assinar Pudim+
                 </button>
 
@@ -144,7 +145,7 @@
 
         <div class="settings-box">
 
-            <button class="close-modal" id="closeSettingsModal">✕</button>
+            <button class="close-modal" id="closeSettingsModal" type="button" aria-label="Fechar configurações">✕</button>
 
             <div class="settings-header">
                 <h2>Configurações</h2>
@@ -155,29 +156,29 @@
 
                 <!-- BARRA LATERAL DAS CONFIGURAÇÕES -->
 
-                <nav class="settings-tabs">
+                <nav class="settings-tabs" aria-label="Abas das configurações">
 
-                    <button class="settings-tab active" data-tab="conta">
+                    <button class="settings-tab active" type="button" data-tab="conta" aria-selected="true">
                         <span>👤</span>
                         <span>Minha conta</span>
                     </button>
 
-                    <button class="settings-tab" data-tab="personalidade">
+                    <button class="settings-tab" type="button" data-tab="personalidade" aria-selected="false">
                         <span>🧠</span>
                         <span>Personalidade</span>
                     </button>
 
-                    <button class="settings-tab" data-tab="aparencia">
+                    <button class="settings-tab" type="button" data-tab="aparencia" aria-selected="false">
                         <span>🎨</span>
                         <span>Aparência</span>
                     </button>
 
-                    <button class="settings-tab" data-tab="personalizacao">
+                    <button class="settings-tab" type="button" data-tab="personalizacao" aria-selected="false">
                         <span>⚙️</span>
                         <span>Personalização</span>
                     </button>
 
-                    <button class="settings-tab" data-tab="arquivadas">
+                    <button class="settings-tab" type="button" data-tab="arquivadas" aria-selected="false">
                         <span>📁</span>
                         <span>Conversas arquivadas</span>
                     </button>
@@ -211,15 +212,15 @@
                             Entre para sincronizar suas conversas e memórias!
                         </p>
 
-                        <button id="googleLoginButton" class="google-button">
+                        <button id="googleLoginButton" class="google-button" type="button">
                             Entrar com Google
                         </button>
 
-                        <button id="continueWithoutAccount">
+                        <button id="continueWithoutAccount" type="button">
                             Continuar sem conta
                         </button>
 
-                        <button id="logoutButton" hidden>
+                        <button id="logoutButton" type="button" hidden>
                             Sair da conta
                         </button>
 
@@ -231,7 +232,7 @@
                                 Você ainda não possui uma assinatura Pudim+.
                             </p>
 
-                            <button id="managePudimPlus">
+                            <button id="managePudimPlus" type="button">
                                 Gerenciar assinatura
                             </button>
 
@@ -290,32 +291,32 @@
 
                             <div class="theme-grid">
 
-                                <button class="theme-option" data-theme="roxo">
+                                <button class="theme-option" type="button" data-theme="roxo" aria-label="Tema roxo">
                                     <span class="theme-preview theme-purple"></span>
                                     <span>Roxo</span>
                                 </button>
 
-                                <button class="theme-option" data-theme="escuro">
+                                <button class="theme-option" type="button" data-theme="escuro" aria-label="Tema escuro">
                                     <span class="theme-preview theme-dark"></span>
                                     <span>Escuro</span>
                                 </button>
 
-                                <button class="theme-option" data-theme="claro">
+                                <button class="theme-option" type="button" data-theme="claro" aria-label="Tema claro">
                                     <span class="theme-preview theme-light"></span>
                                     <span>Claro</span>
                                 </button>
 
-                                <button class="theme-option" data-theme="oceano">
+                                <button class="theme-option" type="button" data-theme="oceano" aria-label="Tema oceano">
                                     <span class="theme-preview theme-ocean"></span>
                                     <span>Oceano</span>
                                 </button>
 
-                                <button class="theme-option" data-theme="floresta">
+                                <button class="theme-option" type="button" data-theme="floresta" aria-label="Tema floresta">
                                     <span class="theme-preview theme-forest"></span>
                                     <span>Floresta</span>
                                 </button>
 
-                                <button class="theme-option" data-theme="rosa">
+                                <button class="theme-option" type="button" data-theme="rosa" aria-label="Tema rosa">
                                     <span class="theme-preview theme-pink"></span>
                                     <span>Rosa</span>
                                 </button>
@@ -346,6 +347,7 @@
                             <button
                                 class="background-upload-button"
                                 id="backgroundUploadButton"
+                                type="button"
                                 disabled
                             >
                                 Escolher imagem
@@ -445,11 +447,11 @@
 
             <div class="settings-actions">
 
-                <button class="secondary-btn" id="resetSettings">
+                <button class="secondary-btn" id="resetSettings" type="button">
                     Restaurar padrão
                 </button>
 
-                <button class="primary-btn" id="saveSettings">
+                <button class="primary-btn" id="saveSettings" type="button">
                     Salvar alterações
                 </button>
 
