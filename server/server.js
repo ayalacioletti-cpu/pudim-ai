@@ -1,4 +1,3 @@
-
 const path = require("path");
 const express = require("express");
 const OpenAI = require("openai");
@@ -214,12 +213,15 @@ async function usuarioTemPlusVip(userId) {
 // ========================================
 
 async function obterPlanoUsuario(userId) {
+    // USUÁRIO ANÔNIMO
+
     if (!userId) {
         return {
             plan: "free",
             isPlus: false,
             isVip: false,
-            limit: 250
+            limit: 250,
+            memoryLimit: 100
         };
     }
 
@@ -236,7 +238,8 @@ async function obterPlanoUsuario(userId) {
             plan: "plus_vip",
             isPlus: true,
             isVip: true,
-            limit: 500
+            limit: 500,
+            memoryLimit: 200
         };
     }
 
@@ -265,15 +268,19 @@ async function obterPlanoUsuario(userId) {
             plan: "pudim_plus",
             isPlus: true,
             isVip: false,
-            limit: 500
+            limit: 500,
+            memoryLimit: 200
         };
     }
+
+    // TERCEIRO: PLANO GRATUITO
 
     return {
         plan: "free",
         isPlus: false,
         isVip: false,
-        limit: 250
+        limit: 250,
+        memoryLimit: 100
     };
 }
 
@@ -611,7 +618,7 @@ app.post("/chat", async (req, res) => {
         const memorias = Array.isArray(memory)
             ? memory
                 .filter(item => typeof item === "string")
-                .slice(0, 50)
+                .slice(0, 200)
                 .map(item => item.slice(0, 300))
             : [];
 
