@@ -1,3 +1,4 @@
+
 const path = require("path");
 const express = require("express");
 const OpenAI = require("openai");
@@ -68,6 +69,10 @@ const nomeCookie = "pudim_anon";
 const validadeCookie = 60 * 60 * 24 * 365;
 
 function assinarIdAnonimo(id) {
+    if (!segredoAnonimo) {
+        throw new Error("ANONYMOUS_TOKEN_SECRET não configurado.");
+    }
+
     return crypto
         .createHmac("sha256", segredoAnonimo)
         .update(id)
@@ -96,43 +101,49 @@ function obterIdAnonimo(req, res) {
         .find(item => item.startsWith(`${nomeCookie}=`));
 
     if (cookie) {
-        const valor = decodeURIComponent(
-            cookie.slice(nomeCookie.length + 1)
-        );
-
-        const partes = valor.split(".");
-        const id = partes[0];
-        const assinatura = partes[1];
-
-        if (
-            partes.length === 2 &&
-            uuidValido(id) &&
-            typeof assinatura === "string"
-        ) {
-            const assinaturaEsperada = assinarIdAnonimo(id);
-
-            const assinaturaBuffer = Buffer.from(assinatura, "hex");
-            const esperadaBuffer = Buffer.from(
-                assinaturaEsperada,
-                "hex"
+        try {
+            const valor = decodeURIComponent(
+                cookie.slice(nomeCookie.length + 1)
             );
 
+            const partes = valor.split(".");
+            const id = partes[0];
+            const assinatura = partes[1];
+
             if (
-                assinaturaBuffer.length === esperadaBuffer.length &&
-                crypto.timingSafeEqual(
-                    assinaturaBuffer,
-                    esperadaBuffer
-                )
+                partes.length === 2 &&
+                uuidValido(id) &&
+                typeof assinatura === "string" &&
+                /^[a-f0-9]{64}$/i.test(assinatura)
             ) {
-                return id;
+                const assinaturaEsperada = assinarIdAnonimo(id);
+
+                const assinaturaBuffer = Buffer.from(assinatura, "hex");
+                const esperadaBuffer = Buffer.from(
+                    assinaturaEsperada,
+                    "hex"
+                );
+
+                if (
+                    assinaturaBuffer.length === esperadaBuffer.length &&
+                    crypto.timingSafeEqual(
+                        assinaturaBuffer,
+                        esperadaBuffer
+                    )
+                ) {
+                    return id;
+                }
             }
+        } catch (erro) {
+            console.error("Erro ao validar cookie anônimo:", erro);
         }
     }
 
     const novoId = crypto.randomUUID();
     const assinatura = assinarIdAnonimo(novoId);
 
-    const seguro = process.env.NODE_ENV === "production" ||
+    const seguro =
+        process.env.NODE_ENV === "production" ||
         Boolean(process.env.RENDER);
 
     res.setHeader(
@@ -186,18 +197,15 @@ async function identificarUsuario(req, res) {
 // ========================================
 
 async function usuarioTemPlusVip(userId) {
-    if (!userId) {
+    if (!userId || !supabaseAdmin) {
         return false;
-    }
-
-    if (!supabaseAdmin) {
-        throw new Error("Supabase Admin não está configurado.");
     }
 
     const { data, error } = await supabaseAdmin
         .from("beneficios_especiais")
-        .select("plano, ativo")
+        .select("user_id, plano, ativo")
         .eq("user_id", userId)
+        .eq("plano", "plus_vip")
         .eq("ativo", true)
         .maybeSingle();
 
@@ -205,21 +213,52 @@ async function usuarioTemPlusVip(userId) {
         throw error;
     }
 
-    return data?.plano === "plus_vip" && data?.ativo === true;
+    return Boolean(data);
 }
 
 // ========================================
-// DESCOBRIR PLANO DO USUÁRIO
+// VERIFICAR ASSINATURA PUDIM+
+// ========================================
+
+async function usuarioTemPlusAtivo(userId) {
+    if (!userId || !supabaseAdmin) {
+        return false;
+    }
+
+    const { data, error } = await supabaseAdmin
+        .from("assinaturas")
+        .select("plano, status, expira_em")
+        .eq("user_id", userId)
+        .eq("plano", "pudim_plus")
+        .eq("status", "ativo")
+        .maybeSingle();
+
+    if (error) {
+        throw error;
+    }
+
+    if (!data) {
+        return false;
+    }
+
+    return (
+        !data.expira_em ||
+        new Date(data.expira_em).getTime() > Date.now()
+    );
+}
+
+// ========================================
+// OBTER PLANO DO USUÁRIO
 // ========================================
 
 async function obterPlanoUsuario(userId) {
-    // USUÁRIO ANÔNIMO
-
     if (!userId) {
         return {
             plan: "free",
             isPlus: false,
             isVip: false,
+            hasPlus: false,
+            benefitsEnabled: false,
             limit: 250,
             memoryLimit: 100
         };
@@ -229,25 +268,41 @@ async function obterPlanoUsuario(userId) {
         throw new Error("Supabase Admin não está configurado.");
     }
 
-    // PRIMEIRO: VERIFICAR VIP
+    let planoBase = "free";
 
-    const possuiPlusVip = await usuarioTemPlusVip(userId);
+    // VIP tem prioridade sobre a assinatura normal.
 
-    if (possuiPlusVip) {
+    const possuiVip = await usuarioTemPlusVip(userId);
+
+    if (possuiVip) {
+        planoBase = "plus_vip";
+    } else {
+        const possuiPlus = await usuarioTemPlusAtivo(userId);
+
+        if (possuiPlus) {
+            planoBase = "pudim_plus";
+        }
+    }
+
+    if (planoBase === "free") {
         return {
-            plan: "plus_vip",
-            isPlus: true,
-            isVip: true,
-            limit: 500,
-            memoryLimit: 200
+            plan: "free",
+            isPlus: false,
+            isVip: false,
+            hasPlus: false,
+            benefitsEnabled: false,
+            limit: 250,
+            memoryLimit: 100
         };
     }
 
-    // SEGUNDO: VERIFICAR ASSINATURA
+    // ========================================
+    // VERIFICAR PREFERÊNCIAS PLUS
+    // ========================================
 
-    const { data, error } = await supabaseAdmin
-        .from("assinaturas")
-        .select("plano, status, expira_em")
+    const { data: preferencias, error } = await supabaseAdmin
+        .from("preferencias_plus")
+        .select("beneficios_ativos")
         .eq("user_id", userId)
         .maybeSingle();
 
@@ -255,32 +310,23 @@ async function obterPlanoUsuario(userId) {
         throw error;
     }
 
-    const assinaturaAtiva =
-        data?.plano === "pudim_plus" &&
-        data?.status === "ativo" &&
-        (
-            !data.expira_em ||
-            new Date(data.expira_em).getTime() > Date.now()
-        );
+    // Benefícios permanecem ativados por padrão.
 
-    if (assinaturaAtiva) {
-        return {
-            plan: "pudim_plus",
-            isPlus: true,
-            isVip: false,
-            limit: 500,
-            memoryLimit: 200
-        };
-    }
-
-    // TERCEIRO: PLANO GRATUITO
+    const beneficiosAtivos =
+        preferencias?.beneficios_ativos !== false;
 
     return {
-        plan: "free",
-        isPlus: false,
-        isVip: false,
-        limit: 250,
-        memoryLimit: 100
+        plan: planoBase,
+        isPlus: beneficiosAtivos,
+        isVip: planoBase === "plus_vip",
+        hasPlus: true,
+        benefitsEnabled: beneficiosAtivos,
+
+        // Limite diário de mensagens.
+        limit: beneficiosAtivos ? 500 : 250,
+
+        // Limite de memórias.
+        memoryLimit: 200
     };
 }
 
@@ -298,6 +344,10 @@ async function obterLimiteUsuario(userId) {
 // ========================================
 
 async function consumirLimite(identidade, conversaId, limite) {
+    if (!supabaseAdmin) {
+        throw new Error("Supabase Admin não configurado.");
+    }
+
     const { data, error } = await supabaseAdmin.rpc(
         "consumir_limite_conversa",
         {
@@ -365,6 +415,85 @@ app.get("/account/plan", async (req, res) => {
 });
 
 // ========================================
+// ROTA: PAUSAR OU ATIVAR BENEFÍCIOS
+// ========================================
+
+app.post("/account/plus-benefits", async (req, res) => {
+    try {
+        if (!supabaseAuth || !supabaseAdmin) {
+            return res.status(503).json({
+                error: "O sistema de contas não está configurado."
+            });
+        }
+
+        const autorizacao = req.headers.authorization || "";
+
+        if (!autorizacao.startsWith("Bearer ")) {
+            return res.status(401).json({
+                error: "Entre na sua conta primeiro."
+            });
+        }
+
+        const token = autorizacao.slice(7);
+
+        const { data: usuario, error } =
+            await supabaseAuth.auth.getUser(token);
+
+        if (error || !usuario?.user) {
+            return res.status(401).json({
+                error: "Sua sessão expirou."
+            });
+        }
+
+        const userId = usuario.user.id;
+        const ativar = req.body?.enabled;
+
+        if (typeof ativar !== "boolean") {
+            return res.status(400).json({
+                error: "Valor inválido."
+            });
+        }
+
+        const possuiVip = await usuarioTemPlusVip(userId);
+        const possuiAssinatura = await usuarioTemPlusAtivo(userId);
+
+        if (!possuiVip && !possuiAssinatura) {
+            return res.status(403).json({
+                error: "Essa conta não possui Pudim+ ou Pudim+ VIP."
+            });
+        }
+
+        const { error: erroSalvar } = await supabaseAdmin
+            .from("preferencias_plus")
+            .upsert({
+                user_id: userId,
+                beneficios_ativos: ativar,
+                atualizado_em: new Date().toISOString()
+            }, {
+                onConflict: "user_id"
+            });
+
+        if (erroSalvar) {
+            throw erroSalvar;
+        }
+
+        const planoAtualizado = await obterPlanoUsuario(userId);
+
+        return res.json({
+            success: true,
+            ...planoAtualizado
+        });
+
+    } catch (erro) {
+        console.error("Erro ao atualizar benefícios:", erro);
+
+        return res.status(500).json({
+            error: "Não foi possível atualizar seus benefícios."
+        });
+    }
+});
+
+// ========================================
 // CONFIGURAÇÕES PADRÃO
 // ========================================
 
@@ -385,7 +514,14 @@ function normalizarConfiguracoes(settings) {
         return { ...configuracoesPadrao };
     }
 
-    const estilos = ["padrao", "formal", "divertido", "tecnico", "calmo"];
+    const estilos = [
+        "padrao",
+        "formal",
+        "divertido",
+        "tecnico",
+        "calmo"
+    ];
+
     const tamanhos = ["curta", "media", "longa"];
     const emojis = ["pouco", "moderado", "muito"];
 
@@ -394,13 +530,15 @@ function normalizarConfiguracoes(settings) {
             ? settings.personalityStyle
             : "padrao",
 
-        personalityCustom: typeof settings.personalityCustom === "string"
-            ? settings.personalityCustom.slice(0, 1000)
-            : "",
+        personalityCustom:
+            typeof settings.personalityCustom === "string"
+                ? settings.personalityCustom.slice(0, 1000)
+                : "",
 
-        userNickname: typeof settings.userNickname === "string"
-            ? settings.userNickname.slice(0, 40)
-            : "",
+        userNickname:
+            typeof settings.userNickname === "string"
+                ? settings.userNickname.slice(0, 40)
+                : "",
 
         responseLength: tamanhos.includes(settings.responseLength)
             ? settings.responseLength
@@ -490,6 +628,8 @@ ${JSON.stringify(memorias)}
 FORMATO DE RESPOSTA:
 Retorne exclusivamente um objeto JSON válido.
 
+O objeto JSON deve seguir exatamente esta estrutura:
+
 {
     "reply": "Sua resposta ao usuário",
     "title": "Título curto da conversa",
@@ -497,6 +637,7 @@ Retorne exclusivamente um objeto JSON válido.
 }
 
 REGRAS:
+- A resposta deve ser um JSON válido.
 - "reply" deve conter sua resposta normal.
 - "title" deve ser um título curto e adequado à conversa.
 - A solicitação para gerar título é: ${Boolean(generateTitle)}.
@@ -558,7 +699,9 @@ app.post("/chat", async (req, res) => {
             });
         }
 
+        // ========================================
         // IDENTIFICAR USUÁRIO
+        // ========================================
 
         etapa = "identificar usuário";
 
@@ -566,13 +709,17 @@ app.post("/chat", async (req, res) => {
 
         if (!identidade) return;
 
+        // ========================================
         // VERIFICAR LIMITE
+        // ========================================
 
         etapa = "verificar limite";
 
         const limite = await obterLimiteUsuario(identidade.userId);
 
+        // ========================================
         // CONSUMIR LIMITE
+        // ========================================
 
         etapa = "consumir limite";
 
@@ -590,7 +737,9 @@ app.post("/chat", async (req, res) => {
             });
         }
 
+        // ========================================
         // PREPARAR HISTÓRICO
+        // ========================================
 
         etapa = "preparar histórico";
 
@@ -611,7 +760,9 @@ app.post("/chat", async (req, res) => {
                 content: item.texto.slice(0, 5000)
             }));
 
+        // ========================================
         // PREPARAR MEMÓRIAS
+        // ========================================
 
         etapa = "preparar memórias";
 
@@ -622,7 +773,9 @@ app.post("/chat", async (req, res) => {
                 .map(item => item.slice(0, 300))
             : [];
 
+        // ========================================
         // PREPARAR CONFIGURAÇÕES
+        // ========================================
 
         etapa = "preparar configurações";
 
@@ -634,34 +787,42 @@ app.post("/chat", async (req, res) => {
             generateTitle
         );
 
+        // ========================================
         // CHAMAR OPENAI
+        // ========================================
 
         etapa = "chamar OpenAI";
 
         const resposta = await openai.responses.create({
             model: "gpt-4.1-mini",
+
             instructions: instrucoes,
+
             input: [
                 ...mensagens,
                 {
                     role: "user",
                     content: `Mensagem do usuário: ${message.trim().slice(0, 5000)}
 
-Retorne sua resposta exclusivamente no formato json válido solicitado nas instruções.`
+Responda exclusivamente com um objeto json válido, seguindo a estrutura json definida nas instruções.`
                 }
             ],
+
             text: {
                 format: {
                     type: "json_object"
                 }
             },
+
             max_output_tokens:
                 configuracoes.responseLength === "curta" ? 500 :
                 configuracoes.responseLength === "longa" ? 3000 :
                 1500
         });
 
+        // ========================================
         // EXTRAIR RESPOSTA
+        // ========================================
 
         etapa = "extrair resposta";
 
@@ -671,7 +832,9 @@ Retorne sua resposta exclusivamente no formato json válido solicitado nas instr
             throw new Error("A OpenAI não retornou uma resposta.");
         }
 
+        // ========================================
         // CONVERTER JSON
+        // ========================================
 
         etapa = "interpretar JSON";
 
@@ -694,7 +857,9 @@ Retorne sua resposta exclusivamente no formato json válido solicitado nas instr
             });
         }
 
+        // ========================================
         // VALIDAR RESULTADO
+        // ========================================
 
         etapa = "validar resposta";
 
@@ -707,19 +872,25 @@ Retorne sua resposta exclusivamente no formato json válido solicitado nas instr
             });
         }
 
+        // ========================================
         // ENVIAR RESULTADO
+        // ========================================
 
         etapa = "enviar resultado";
 
         return res.json({
             reply: dados.reply,
-            title: generateTitle && typeof dados.title === "string"
-                ? dados.title
-                : null,
+
+            title:
+                generateTitle && typeof dados.title === "string"
+                    ? dados.title
+                    : null,
+
             memorySuggestion:
                 typeof dados.memorySuggestion === "string"
                     ? dados.memorySuggestion
                     : null,
+
             limit: resultadoLimite.limite,
             used: resultadoLimite.mensagens
         });
@@ -737,10 +908,16 @@ Retorne sua resposta exclusivamente no formato json válido solicitado nas instr
 
             console.error(
                 "Dados do erro:",
-                JSON.stringify(erro, Object.getOwnPropertyNames(erro || {}))
+                JSON.stringify(
+                    erro,
+                    Object.getOwnPropertyNames(erro || {})
+                )
             );
         } catch (erroDiagnostico) {
-            console.error("Não foi possível detalhar o erro:", erroDiagnostico);
+            console.error(
+                "Não foi possível detalhar o erro:",
+                erroDiagnostico
+            );
         }
 
         console.error("===================================\n");
