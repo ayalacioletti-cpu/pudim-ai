@@ -1,3 +1,4 @@
+
 const supabaseClient = window.supabase.createClient(
     "https://cduevrybfaeinjujyazd.supabase.co",
     "sb_publishable_DYoR2ZIu-KRQ7B363PIkpQ_-oHzeeU7"
@@ -758,114 +759,6 @@ function atualizarPerfil() {
         const icone = document.createElement("span");
         icone.textContent = "👤";
         accountAvatar.appendChild(icone);
-    }
-}
-
-// ========================================
-// VERIFICAR STATUS DO PUDIM+
-// ========================================
-
-async function atualizarStatusPudimPlus() {
-    usuarioPlusAtivo = false;
-    usuarioPlusVipAtivo = false;
-    beneficiosPlusAtivos = false;
-    limiteMemoria = 100;
-
-    if (!usuarioAtual) {
-        planoAtual = "free";
-
-        if (pudimPlusStatus) {
-            pudimPlusStatus.textContent = "Plano gratuito";
-        }
-
-        atualizarInterfacePudimPlus();
-        return;
-    }
-
-    const usuarioId = usuarioAtual.id;
-
-    planoAtual = "verificando";
-
-    if (pudimPlusStatus) {
-        pudimPlusStatus.textContent = "Verificando seu plano...";
-    }
-
-    try {
-        const { data, error } =
-            await supabaseClient.auth.getSession();
-
-        if (error) throw error;
-
-        const token = data.session?.access_token;
-
-        if (!token) {
-            throw new Error("Sessão não encontrada.");
-        }
-
-        const resposta = await fetch("/account/plan", {
-            method: "GET",
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
-            credentials: "same-origin"
-        });
-
-        const plano = await resposta.json();
-
-        if (!resposta.ok) {
-            throw new Error(
-                plano.error || "Não foi possível consultar o plano."
-            );
-        }
-
-        if (usuarioAtual?.id !== usuarioId) return;
-
-        if (!["free", "pudim_plus", "plus_vip"].includes(plano.plan)) {
-            throw new Error("O servidor retornou um plano inválido.");
-        }
-
-        planoAtual = plano.plan;
-        usuarioPlusAtivo = plano.hasPlus === true;
-        usuarioPlusVipAtivo = plano.isVip === true;
-        beneficiosPlusAtivos = plano.benefitsEnabled === true;
-
-        limiteMemoria = Number.isInteger(plano.memoryLimit)
-            ? plano.memoryLimit
-            : usuarioPlusAtivo ? 200 : 100;
-
-        if (pudimPlusStatus) {
-            if (planoAtual === "plus_vip") {
-                pudimPlusStatus.textContent = beneficiosPlusAtivos
-                    ? "Pudim+ VIP"
-                    : "Pudim+ VIP (pausado)";
-            } else if (planoAtual === "pudim_plus") {
-                pudimPlusStatus.textContent = beneficiosPlusAtivos
-                    ? "Pudim+ ativo"
-                    : "Pudim+ (benefícios pausados)";
-            } else {
-                pudimPlusStatus.textContent = "Plano gratuito";
-            }
-        }
-
-        atualizarInterfacePudimPlus();
-
-    } catch (erro) {
-        console.error("Erro ao verificar plano:", erro);
-
-        if (usuarioAtual?.id !== usuarioId) return;
-
-        planoAtual = "indisponivel";
-        usuarioPlusAtivo = false;
-        usuarioPlusVipAtivo = false;
-        beneficiosPlusAtivos = false;
-        limiteMemoria = 100;
-
-        if (pudimPlusStatus) {
-            pudimPlusStatus.textContent =
-                "Não foi possível verificar seu plano";
-        }
-
-        atualizarInterfacePudimPlus();
     }
 }
 
@@ -1670,138 +1563,143 @@ async function inicializarPudim() {
 inicializarPudim();
 
 // ========================================
-// PUDIM+
+// VERIFICAR STATUS DO PUDIM+
 // ========================================
 
-// ABRIR PUDIM+
+async function atualizarStatusPudimPlus() {
+    if (!usuarioAtual) {
+        planoAtual = "free";
+        usuarioPlusAtivo = false;
+        usuarioPlusVipAtivo = false;
+        beneficiosPlusAtivos = false;
+        limiteMemoria = 100;
 
-async function abrirPudimPlus() {
-    if (!pudimPlusModal) return;
+        if (pudimPlusStatus) {
+            pudimPlusStatus.textContent = "Plano gratuito";
+        }
 
-    pudimPlusModal.classList.add("open");
-
-    if (usuarioAtual) {
-        await atualizarStatusPudimPlus();
-    } else {
         atualizarInterfacePudimPlus();
+        return;
     }
+
+    try {
+        const { data, error } =
+            await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        const token = data.session?.access_token;
+
+        if (!token) {
+            throw new Error("Sessão não encontrada.");
+        }
+
+        const resposta = await fetch("/account/plan", {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            credentials: "same-origin"
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                resultado.error ||
+                "Não foi possível verificar seu plano."
+            );
+        }
+
+        planoAtual = resultado.plan || "free";
+        usuarioPlusAtivo = resultado.hasPlus === true;
+        usuarioPlusVipAtivo = resultado.isVip === true;
+
+        beneficiosPlusAtivos =
+            usuarioPlusAtivo &&
+            resultado.benefitsEnabled === true;
+
+        limiteMemoria = Number.isInteger(resultado.memoryLimit)
+            ? resultado.memoryLimit
+            : usuarioPlusAtivo ? 200 : 100;
+
+        if (pudimPlusStatus) {
+            pudimPlusStatus.textContent = usuarioPlusVipAtivo
+                ? "Pudim+ VIP"
+                : usuarioPlusAtivo
+                    ? beneficiosPlusAtivos
+                        ? "Pudim+ ativo"
+                        : "Pudim+ (benefícios pausados)"
+                    : "Plano gratuito";
+        }
+
+    } catch (erro) {
+        console.error("Erro ao verificar Pudim+:", erro);
+
+        planoAtual = "free";
+        usuarioPlusAtivo = false;
+        usuarioPlusVipAtivo = false;
+        beneficiosPlusAtivos = false;
+        limiteMemoria = 100;
+
+        if (pudimPlusStatus) {
+            pudimPlusStatus.textContent =
+                "Não foi possível verificar seu plano";
+        }
+    }
+
+    atualizarInterfacePudimPlus();
 }
-
-// FECHAR PUDIM+
-
-function fecharPudimPlus() {
-    if (!pudimPlusModal) return;
-
-    pudimPlusModal.classList.remove("open");
-}
-
-// BOTÃO DO TOPO
-
-if (openPudimPlus) {
-    openPudimPlus.addEventListener("click", abrirPudimPlus);
-}
-
 
 // ========================================
-// GERENCIAMENTO DO PUDIM+
+// ATUALIZAR INTERFACE DO PUDIM+
 // ========================================
 
 function atualizarInterfacePudimPlus() {
     if (!pudimPlusModal) return;
 
-    const conteudo = pudimPlusModal.querySelector(".pudim-plus-content");
-
-    if (!conteudo) return;
-
-    let painel = document.getElementById("pudimPlusManagement");
-
-    if (!painel) {
-        painel = document.createElement("div");
-        painel.id = "pudimPlusManagement";
-        painel.hidden = true;
-
-        painel.innerHTML = `
-            <h2 id="pudimPlusManagementTitle">Gerenciar Pudim+</h2>
-
-            <p id="pudimPlusManagementDescription"></p>
-
-            <div class="plus-management-status">
-                <strong>Status da assinatura:</strong>
-                <span id="pudimPlusManagementPlan"></span>
-            </div>
-
-            <div class="plus-management-benefits">
-                <strong>Benefícios do Pudim+</strong>
-
-                <p id="pudimPlusBenefitsDescription"></p>
-
-                <button
-                    type="button"
-                    id="togglePudimPlusBenefits"
-                >
-                    Desativar benefícios
-                </button>
-            </div>
-        `;
-
-        conteudo.appendChild(painel);
-    }
-
-    const painelAssinatura = painel;
-
-    // Mostrar a página de gerenciamento somente para assinantes.
-
-    const mostrarGerenciamento =
-        usuarioPlusAtivo &&
-        ["pudim_plus", "plus_vip"].includes(planoAtual);
-
-    painelAssinatura.hidden = !mostrarGerenciamento;
-
-    // Preservar o conteúdo original do modal para usuários Free.
-
-    Array.from(conteudo.children).forEach(elemento => {
-        if (
-    elemento === painelAssinatura ||
-    elemento === closePudimPlus ||
-    elemento.contains(closePudimPlus)
-) {
-    return;
-}
-        elemento.hidden = mostrarGerenciamento;
-    });
-
-    if (!mostrarGerenciamento) return;
-
-    const titulo = document.getElementById(
-        "pudimPlusManagementTitle"
+    const telaAssinatura = document.getElementById(
+        "pudimPlusSubscribeView"
     );
 
-    const descricao = document.getElementById(
-        "pudimPlusManagementDescription"
+    const telaGerenciamento = document.getElementById(
+        "pudimPlusManageView"
     );
 
     const plano = document.getElementById(
-        "pudimPlusManagementPlan"
+        "pudimPlusManagePlan"
     );
 
-    const descricaoBeneficios = document.getElementById(
-        "pudimPlusBenefitsDescription"
+    const status = document.getElementById(
+        "pudimPlusManageStatus"
     );
 
-    const botao = document.getElementById(
-        "togglePudimPlusBenefits"
+    const descricao = document.getElementById(
+        "plusBenefitsDescription"
     );
 
-    if (titulo) {
-        titulo.textContent = usuarioPlusVipAtivo
-            ? "Gerenciar Pudim+ VIP"
-            : "Gerenciar Pudim+";
+    const feedback = document.getElementById(
+        "plusBenefitsFeedback"
+    );
+
+    const interruptor = document.getElementById(
+        "plusBenefitsToggle"
+    );
+
+    const mostrarGerenciamento =
+        Boolean(usuarioAtual) &&
+        usuarioPlusAtivo === true &&
+        ["pudim_plus", "plus_vip"].includes(planoAtual);
+
+    if (telaAssinatura) {
+        telaAssinatura.hidden = mostrarGerenciamento;
     }
 
-    if (descricao) {
-        descricao.textContent =
-            "Aqui você pode consultar sua assinatura e controlar os benefícios.";
+    if (telaGerenciamento) {
+        telaGerenciamento.hidden = !mostrarGerenciamento;
     }
+
+    if (!mostrarGerenciamento) return;
 
     if (plano) {
         plano.textContent = usuarioPlusVipAtivo
@@ -1809,41 +1707,75 @@ function atualizarInterfacePudimPlus() {
             : "Pudim+";
     }
 
-    if (descricaoBeneficios) {
-        descricaoBeneficios.textContent = beneficiosPlusAtivos
-            ? "Seus benefícios estão ativados e disponíveis."
-            : "Seus benefícios estão pausados. Sua assinatura continua ativa.";
+    if (status) {
+        status.textContent = "Assinatura ativa";
     }
 
-    if (botao) {
-        botao.textContent = beneficiosPlusAtivos
-            ? "Desativar benefícios"
-            : "Ativar benefícios";
-
-        botao.disabled = false;
+    if (descricao) {
+        descricao.textContent = beneficiosPlusAtivos
+            ? "Seus benefícios estão ativados."
+            : "Seus benefícios estão pausados.";
     }
+
+    if (interruptor) {
+        interruptor.checked = beneficiosPlusAtivos;
+        interruptor.disabled = false;
+    }
+
+    if (feedback) {
+        feedback.textContent =
+            "As alterações serão sincronizadas com sua conta.";
+    }
+}
+
+// ========================================
+// ABRIR PUDIM+
+// ========================================
+
+async function abrirPudimPlus() {
+    if (!pudimPlusModal) return;
+
+    pudimPlusModal.classList.add("open");
+
+    await atualizarStatusPudimPlus();
+}
+
+// ========================================
+// FECHAR PUDIM+
+// ========================================
+
+function fecharPudimPlus() {
+    if (!pudimPlusModal) return;
+
+    pudimPlusModal.classList.remove("open");
 }
 
 // ========================================
 // ATIVAR OU DESATIVAR BENEFÍCIOS
 // ========================================
 
-async function alternarBeneficiosPlus() {
+async function alternarBeneficiosPlus(novoEstado) {
     if (!usuarioAtual || !usuarioPlusAtivo) {
         alert("Você precisa possuir uma assinatura Pudim+.");
+        atualizarInterfacePudimPlus();
         return;
     }
 
-    const botao = document.getElementById(
-        "togglePudimPlusBenefits"
+    const interruptor = document.getElementById(
+        "plusBenefitsToggle"
     );
 
-    if (!botao) return;
+    const feedback = document.getElementById(
+        "plusBenefitsFeedback"
+    );
 
-    const novoEstado = !beneficiosPlusAtivos;
+    if (!interruptor) return;
 
-    botao.disabled = true;
-    botao.textContent = "Atualizando...";
+    interruptor.disabled = true;
+
+    if (feedback) {
+        feedback.textContent = "Atualizando benefícios...";
+    }
 
     try {
         const { data, error } =
@@ -1882,7 +1814,9 @@ async function alternarBeneficiosPlus() {
             !resultado.success ||
             typeof resultado.benefitsEnabled !== "boolean"
         ) {
-            throw new Error("O servidor retornou uma resposta inválida.");
+            throw new Error(
+                "O servidor retornou uma resposta inválida."
+            );
         }
 
         planoAtual = resultado.plan;
@@ -1895,64 +1829,59 @@ async function alternarBeneficiosPlus() {
             : usuarioPlusAtivo ? 200 : 100;
 
         if (pudimPlusStatus) {
-            if (planoAtual === "plus_vip") {
-                pudimPlusStatus.textContent = beneficiosPlusAtivos
-                    ? "Pudim+ VIP"
-                    : "Pudim+ VIP (pausado)";
-            } else {
-                pudimPlusStatus.textContent = beneficiosPlusAtivos
+            pudimPlusStatus.textContent = usuarioPlusVipAtivo
+                ? "Pudim+ VIP"
+                : beneficiosPlusAtivos
                     ? "Pudim+ ativo"
                     : "Pudim+ (benefícios pausados)";
-            }
         }
 
         atualizarInterfacePudimPlus();
 
-        alert(
-            beneficiosPlusAtivos
-                ? "Benefícios do Pudim+ ativados! :3"
-                : "Benefícios do Pudim+ pausados! :P"
-        );
+        if (feedback) {
+            feedback.textContent = beneficiosPlusAtivos
+                ? "Benefícios ativados com sucesso! :3"
+                : "Benefícios pausados com sucesso! :P";
+        }
 
     } catch (erro) {
         console.error("Erro ao alterar benefícios:", erro);
+
+        interruptor.checked = beneficiosPlusAtivos;
+
+        if (feedback) {
+            feedback.textContent =
+                erro.message ||
+                "Não consegui atualizar seus benefícios.";
+        }
 
         alert(
             erro.message ||
             "Não consegui atualizar seus benefícios."
         );
 
-        atualizarInterfacePudimPlus();
-
     } finally {
-        const botaoAtual = document.getElementById(
-            "togglePudimPlusBenefits"
-        );
-
-        if (botaoAtual) {
-            botaoAtual.disabled = false;
-        }
+        interruptor.disabled = false;
     }
 }
 
 // ========================================
-// EVENTO DO INTERRUPTOR
+// EVENTOS DO PUDIM+
 // ========================================
 
-document.addEventListener("click", event => {
-    if (event.target?.id === "togglePudimPlusBenefits") {
-        alternarBeneficiosPlus();
-    }
-});
+// Abrir pelo botão do topo
 
+if (openPudimPlus) {
+    openPudimPlus.addEventListener("click", abrirPudimPlus);
+}
 
-// BOTÃO DE FECHAR
+// Fechar
 
 if (closePudimPlus) {
     closePudimPlus.addEventListener("click", fecharPudimPlus);
 }
 
-// CLICAR FORA DA JANELA
+// Clicar fora da janela
 
 if (pudimPlusModal) {
     pudimPlusModal.addEventListener("click", event => {
@@ -1962,7 +1891,7 @@ if (pudimPlusModal) {
     });
 }
 
-// FECHAR COM ESC
+// Fechar com ESC
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
@@ -1970,7 +1899,7 @@ document.addEventListener("keydown", event => {
     }
 });
 
-// GERENCIAR PUDIM+ EM MINHA CONTA
+// Gerenciar pelo menu da conta
 
 if (managePudimPlus) {
     managePudimPlus.addEventListener("click", async () => {
@@ -1982,7 +1911,19 @@ if (managePudimPlus) {
     });
 }
 
-// BOTÃO DE ASSINATURA
+// Interruptor dos benefícios
+
+const interruptorPlus = document.getElementById(
+    "plusBenefitsToggle"
+);
+
+if (interruptorPlus) {
+    interruptorPlus.addEventListener("change", () => {
+        alternarBeneficiosPlus(interruptorPlus.checked);
+    });
+}
+
+// Botão de assinatura
 
 if (subscribePudimPlus) {
     subscribePudimPlus.addEventListener("click", () => {
