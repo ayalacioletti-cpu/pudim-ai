@@ -102,6 +102,7 @@ let memoriaPudim = [];
 let planoAtual = "free";
 let usuarioPlusAtivo = false;
 let usuarioPlusVipAtivo = false;
+let beneficiosPlusAtivos = false;
 let limiteMemoria = 100;
 
 // ========================================
@@ -763,10 +764,14 @@ function atualizarPerfil() {
 // ========================================
 // VERIFICAR STATUS DO PUDIM+
 // ========================================
+// ========================================
+// VERIFICAR STATUS DO PUDIM+
+// ========================================
 
 async function atualizarStatusPudimPlus() {
     usuarioPlusAtivo = false;
     usuarioPlusVipAtivo = false;
+    beneficiosPlusAtivos = false;
     limiteMemoria = 100;
 
     if (!usuarioAtual) {
@@ -788,7 +793,8 @@ async function atualizarStatusPudimPlus() {
     }
 
     try {
-        const { data, error } = await supabaseClient.auth.getSession();
+        const { data, error } =
+            await supabaseClient.auth.getSession();
 
         if (error) throw error;
 
@@ -816,18 +822,36 @@ async function atualizarStatusPudimPlus() {
 
         if (usuarioAtual?.id !== usuarioId) return;
 
-        if (!["free", "pudim_plus", "plus_vip"].includes(plano.plan)) {
+        if (
+            !["free", "pudim_plus", "plus_vip"].includes(plano.plan)
+        ) {
             throw new Error("O servidor retornou um plano inválido.");
         }
 
+        // PLANO
+
         planoAtual = plano.plan;
 
-        usuarioPlusAtivo = plano.isPlus === true;
+        // POSSUI ASSINATURA
+
+        usuarioPlusAtivo = plano.hasPlus === true;
+
+        // POSSUI VIP
+
         usuarioPlusVipAtivo = plano.isVip === true;
+
+        // BENEFÍCIOS ATIVADOS
+
+        beneficiosPlusAtivos =
+            plano.benefitsEnabled === true;
+
+        // LIMITE DE MEMÓRIA
 
         limiteMemoria = Number.isInteger(plano.memoryLimit)
             ? plano.memoryLimit
-            : (usuarioPlusAtivo ? 200 : 100);
+            : usuarioPlusAtivo ? 200 : 100;
+
+        // ATUALIZAR INTERFACE
 
         if (pudimPlusStatus) {
             if (planoAtual === "plus_vip") {
@@ -845,6 +869,9 @@ async function atualizarStatusPudimPlus() {
         if (usuarioAtual?.id !== usuarioId) return;
 
         planoAtual = "indisponivel";
+        usuarioPlusAtivo = false;
+        usuarioPlusVipAtivo = false;
+        beneficiosPlusAtivos = false;
         limiteMemoria = 100;
 
         if (pudimPlusStatus) {
