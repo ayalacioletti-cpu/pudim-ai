@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -87,51 +86,112 @@
 
             <div class="pudim-plus-content">
 
-                <h3>Desbloqueie vantagens exclusivas!</h3>
+                <!-- TELA DE ASSINATURA -->
 
-                <div class="pudim-plus-benefits">
+                <div id="pudimPlusSubscribeView">
 
-                    <div class="plus-benefit">
-                        <span>🖼️</span>
-                        <div>
-                            <strong>Plano de fundo personalizado</strong>
-                            <p>Use sua própria imagem como fundo do Pudim IA.</p>
+                    <h3>Desbloqueie vantagens exclusivas!</h3>
+
+                    <div class="pudim-plus-benefits">
+
+                        <div class="plus-benefit">
+                            <span>🖼️</span>
+                            <div>
+                                <strong>Plano de fundo personalizado</strong>
+                                <p>Use sua própria imagem como fundo do Pudim IA.</p>
+                            </div>
                         </div>
+
+                        <div class="plus-benefit">
+                            <span>🧠</span>
+                            <div>
+                                <strong>Memória expandida</strong>
+                                <p>Guarde até 200 memórias.</p>
+                            </div>
+                        </div>
+
+                        <div class="plus-benefit">
+                            <span>🚀</span>
+                            <div>
+                                <strong>Acesso antecipado</strong>
+                                <p>Experimente novidades antes de todos.</p>
+                            </div>
+                        </div>
+
+                        <div class="plus-benefit">
+                            <span>💬</span>
+                            <div>
+                                <strong>500 mensagens por conversa</strong>
+                                <p>O dobro do limite do plano gratuito.</p>
+                            </div>
+                        </div>
+
                     </div>
 
-                    <div class="plus-benefit">
-                        <span>🧠</span>
-                        <div>
-                            <strong>Memória expandida</strong>
-                            <p>Guarde até 200 memórias.</p>
-                        </div>
-                    </div>
+                    <button class="subscribe-plus-button" id="subscribePudimPlus" type="button">
+                        Assinar Pudim+
+                    </button>
 
-                    <div class="plus-benefit">
-                        <span>🚀</span>
-                        <div>
-                            <strong>Acesso antecipado</strong>
-                            <p>Experimente novidades antes de todos.</p>
-                        </div>
-                    </div>
-
-                    <div class="plus-benefit">
-                        <span>💬</span>
-                        <div>
-                            <strong>500 mensagens por conversa</strong>
-                            <p>O dobro do limite do plano gratuito.</p>
-                        </div>
-                    </div>
+                    <p class="pudim-plus-footer">
+                        Gerencie sua assinatura em Configurações → Minha conta.
+                    </p>
 
                 </div>
 
-                <button class="subscribe-plus-button" id="subscribePudimPlus" type="button">
-                    Assinar Pudim+
-                </button>
+                <!-- TELA DE GERENCIAMENTO -->
 
-                <p class="pudim-plus-footer">
-                    Gerencie sua assinatura em Configurações → Minha conta.
-                </p>
+                <div id="pudimPlusManageView" hidden>
+
+                    <h3>Gerenciar assinatura</h3>
+
+                    <div class="plus-management-card">
+
+                        <div class="plus-management-info">
+                            <span class="pudim-plus-symbol">✦</span>
+
+                            <div>
+                                <strong id="pudimPlusManagePlan">Pudim+</strong>
+                                <p id="pudimPlusManageStatus">Assinatura ativa</p>
+                            </div>
+                        </div>
+
+                        <div class="plus-management-divider"></div>
+
+                        <h4>Benefícios da assinatura</h4>
+
+                        <p class="settings-hint">
+                            Você pode ativar ou desativar os benefícios do Pudim+.
+                            Sua assinatura continuará ativa.
+                        </p>
+
+                        <div class="plus-toggle-row">
+
+                            <div class="plus-toggle-info">
+                                <strong>Benefícios do Pudim+</strong>
+                                <p id="plusBenefitsDescription">
+                                    Seus benefícios estão ativados.
+                                </p>
+                            </div>
+
+                            <label class="plus-toggle" for="plusBenefitsToggle">
+                                <input
+                                    type="checkbox"
+                                    id="plusBenefitsToggle"
+                                    checked
+                                    aria-label="Ativar ou desativar benefícios do Pudim+"
+                                >
+                                <span class="plus-toggle-slider"></span>
+                            </label>
+
+                        </div>
+
+                        <p class="settings-hint" id="plusBenefitsFeedback" aria-live="polite">
+                            As alterações serão sincronizadas com sua conta.
+                        </p>
+
+                    </div>
+
+                </div>
 
             </div>
 
@@ -466,3 +526,4 @@
 
 </body>
 </html>
+```
