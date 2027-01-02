@@ -1426,3 +1426,20 @@ body {
         font-size: 14px;
     }
 }
+
+#alternarBeneficiosBtn {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: white;
+    border: 1px solid #a78bfa;
+    border-radius: 10px;
+    transition: 0.2s ease;
+}
+
+#alternarBeneficiosBtn:hover {
+    background: linear-gradient(135deg, #a78bfa, #7c3aed);
+    transform: translateY(-2px);
+}
+
+#alternarBeneficiosBtn:active {
+    transform: scale(0.97);
+}
